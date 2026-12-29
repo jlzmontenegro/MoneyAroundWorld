@@ -143,11 +143,14 @@ const pub = csv('precios.csv'), pres = csv('presupuesto.csv');
 for (const r of pub) for (const k of ['cafe', 'almuerzo', 'cena', 'cerveza']) anotar(r.iso3, k, r[k]);
 for (const r of pres) for (const k of ['camaeco', 'camamid', 'comeco', 'commid']) anotar(r.iso3, k, r[k]);
 for (const p of paises) if (p.pasaje) anotar(p.id, 'pasaje', p.pasaje.usd);
-for (const k of Object.keys(bogota)) if (!['desayuno', 'arriendo', 'servicios', 'mercado'].includes(k)) anotar('COL', k, bogota[k]);
+for (const k of Object.keys(bogota)) if (!['desayuno', 'servicios', 'mercado'].includes(k)) anotar('COL', k, bogota[k]);
+const rentas = Object.fromEntries(csv('arriendos.csv').map((r) => [r.iso3, r]));
+for (const r of Object.values(rentas)) if (r.iso3 !== 'COL') anotar(r.iso3, 'arriendo', +r.monto / tasa[r.moneda]);
+const visas = Object.fromEntries(csv('visas.csv').map((v) => [v.iso3, v]));
 const bancos = Object.fromEntries(csv('bancos.csv').map((b) => [b.iso3, b]));
 const recta = {};
-for (const k of ['cafe', 'almuerzo', 'cena', 'cerveza', 'pasaje', 'camaeco', 'camamid', 'comeco', 'commid']) {
-  const idx = k === 'pasaje' ? 'hogar' : 'restaurantes';
+for (const k of ['cafe', 'almuerzo', 'cena', 'cerveza', 'pasaje', 'camaeco', 'camamid', 'comeco', 'commid', 'arriendo']) {
+  const idx = { pasaje: 'hogar', arriendo: 'vivienda' }[k] || 'restaurantes';
   const pts = paises.filter((p) => p.rel && obs[p.id]?.[k]).map((p) => [Math.log(p.rel[idx]), Math.log(obs[p.id][k])]);
   const n = pts.length, mx = pts.reduce((s, a) => s + a[0], 0) / n, my = pts.reduce((s, a) => s + a[1], 0) / n;
   const m = pts.reduce((s, a) => s + (a[0] - mx) * (a[1] - my), 0) / pts.reduce((s, a) => s + (a[0] - mx) ** 2, 0);
@@ -157,14 +160,13 @@ for (const k of ['cafe', 'almuerzo', 'cena', 'cerveza', 'pasaje', 'camaeco', 'ca
 for (const p of paises) {
   const o = obs[p.id] || {}, q = {};
   for (const k of Object.keys(recta)) {
-    if (o[k]) q[k] = [o[k], 1, k === 'cafe' && pub.find((r) => r.iso3 === p.id)?.fuente_cafe === 'pricele' ? 'p' : 'g'];
+    if (o[k]) q[k] = [o[k], 1, k === 'arriendo' ? 'r' : k === 'cafe' && pub.find((r) => r.iso3 === p.id)?.fuente_cafe === 'pricele' ? 'p' : 'g'];
     else if (p.rel) q[k] = [recta[k].f(p.rel[recta[k].idx]), 0];
   }
   if (p.id === 'COL') q.desayuno = [bogota.desayuno, 0];
   else if (q.almuerzo && q.cafe) q.desayuno = [bogota.desayuno * Math.sqrt((q.almuerzo[0] / bogota.almuerzo) * (q.cafe[0] / bogota.cafe)), 0];
   if (p.rel) {
     const pub1 = p.id === 'COL' ? 1 : 0;
-    q.arriendo = [bogota.arriendo * p.rel.vivienda, pub1];
     q.servicios = [bogota.servicios * p.rel.vivienda, pub1];
     q.mercado = [bogota.mercado * p.rel.alimentos, pub1];
   }
@@ -173,6 +175,9 @@ for (const p of paises) {
   const c = pub.find((r) => r.iso3 === p.id), d = pres.find((r) => r.iso3 === p.id);
   p.ciudadPrecios = p.id === 'COL' ? 'Bogotá' : c?.ciudad;
   if (d) p.paginaPrecios = d.pagina;
+  if (rentas[p.id]) p.renta = { ciudad: rentas[p.id].ciudad, clave: rentas[p.id].clave };
+  const v = visas[p.id];
+  if (v) p.visa = { tipo: v.tipo, dias: v.dias, costo: v.costo, nota: v.nota, confirma: v.confirma, url: v.url, urlCosto: v.url_costo };
   const b = bancos[p.id];
   if (b) p.banco = { nivel: +b.nivel, bancos: b.bancos.split('|'), facil: b.facil, requisitos: b.requisitos, ojo: b.ojo, tipo: b.tipo, url: b.url };
 }

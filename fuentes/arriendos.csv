@@ -1,0 +1,79 @@
+iso3;ciudad;monto;moneda;clave
+COL;Bogotá;644;USD;db
+USA;Nueva York;4285;USD;db
+CHE;Zúrich;3021;USD;db
+GBR;Londres;3004;USD;db
+SGP;Singapur;2958;USD;db
+NLD;Ámsterdam;2635;USD;db
+IRL;Dublín;2516;USD;db
+AUS;Sídney;2395;USD;db
+ARE;Dubái;2290;USD;db
+LUX;Luxemburgo;2289;USD;db
+HKG;Hong Kong;2253;USD;db
+ISR;Tel Aviv;2210;USD;db
+DNK;Copenhague;1978;USD;db
+NOR;Oslo;1934;USD;db
+QAT;Doha;1933;USD;db
+SWE;Estocolmo;1774;USD;db
+FRA;París;1640;USD;db
+PRT;Lisboa;1639;USD;db
+CAN;Toronto;1604;USD;db
+ESP;Madrid;1596;USD;db
+RUS;Moscú;1561;USD;db
+DEU;Berlín;1493;USD;db
+BEL;Bruselas;1304;USD;db
+JPN;Tokio;1295;USD;db
+AUT;Viena;1280;USD;db
+ITA;Roma;1257;USD;db
+FIN;Helsinki;1246;USD;db
+POL;Varsovia;1228;USD;db
+NZL;Auckland;1223;USD;db
+CZE;Praga;1193;USD;db
+MEX;Ciudad de México;1136;USD;db
+SAU;Riad;1052;USD;db
+ZAF;Ciudad del Cabo;1030;USD;db
+TUR;Estambul;968;USD;db
+CHN;Shanghái;960;USD;db
+HUN;Budapest;902;USD;db
+TWN;Taipéi;788;USD;db
+KOR;Seúl;776;USD;db
+GRC;Atenas;737;USD;db
+ARG;Buenos Aires;736;USD;db
+BRA;São Paulo;688;USD;db
+THA;Bangkok;682;USD;db
+MYS;Kuala Lumpur;637;USD;db
+CHL;Santiago;595;USD;db
+PHL;Manila;541;USD;db
+IDN;Yakarta;357;USD;db
+IND;Nueva Delhi;241;USD;db
+EGY;El Cairo;238;USD;db
+BGR;Sofía;657.95;EUR;finorum
+HRV;Zagreb;764;EUR;finorum
+CYP;Nicosia;672.38;EUR;finorum
+EST;Tallin;714.41;EUR;finorum
+LVA;Riga;513.44;EUR;finorum
+LTU;Vilna;733.38;EUR;finorum
+MLT;La Valeta;1111.5;EUR;finorum
+ROU;Bucarest;570.27;EUR;finorum
+SVK;Bratislava;888;EUR;finorum
+SVN;Liubliana;910.45;EUR;finorum
+ISL;Reikiavik;2404;USD;statranker
+ECU;Quito;558.58;USD;rio-quito
+BOL;La Paz;274;USD;rio-la-paz
+PRY;Asunción;606;USD;rio-asuncion
+TUN;Túnez;375;USD;rio-tunis
+MAR;Casablanca;622;USD;rio-casablanca
+GTM;Ciudad de Guatemala;827;USD;rio-guatemala-city
+URY;Montevideo;734;USD;rio-montevideo
+SEN;Dakar;647;USD;rio-dakar
+PER;Lima;767;USD;rio-arequipa
+KEN;Nairobi;450;USD;lesafriques
+PAN;Ciudad de Panamá;1150;USD;latinvestor
+NGA;Lagos;706;USD;afexponent-renta
+AZE;Bakú;478;USD;caliber
+ARM;Ereván;748;USD;caliber
+GEO;Tiflis;713;USD;caliber
+SRB;Belgrado;85635;RSD;numbeo-belgrado
+UZB;Taskent;400;USD;uzdaily
+KHM;Nom Pen;550;USD;gpg
+VNM;Ho Chi Minh;12840000;VND;lifeindexed

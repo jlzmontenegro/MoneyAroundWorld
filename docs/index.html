@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MoneyAroundWorld: tu salario mínimo en el mundo</title>
-<meta name="description" content="Compara el salario mínimo de Colombia con el de cualquier país, cuánto rinde allá y cuánto cuesta vivir o viajar.">
+<meta name="description" content="Compara el salario mínimo de Colombia con el de cualquier país, cuánto rinde allá, cuánto cuesta vivir o viajar y si piden visa.">
 <meta property="og:title" content="¿Cuánto vale tu mínimo en el mundo?">
 <meta property="og:description" content="El salario mínimo de Colombia frente a 197 países: sueldos, poder de compra, precios y viajes.">
 <meta name="theme-color" content="#0d2b23">
@@ -51,6 +51,7 @@
         <button type="button" data-v="costo" aria-pressed="false">Costo<span class="ancha"> de vida</span></button>
         <button type="button" data-v="vuelo" aria-pressed="false">Tiquete</button>
         <button type="button" data-v="banco" aria-pressed="false">Bancos</button>
+        <button type="button" data-v="visa" aria-pressed="false">Visa</button>
       </div>
       <p class="mapa-que" id="mapaQue"></p>
       <div class="mapa" id="mapa">
@@ -102,6 +103,8 @@
           </div>
         </div>
         <div id="viajar"></div>
+        <h3 class="t-visa">Visa para colombianos</h3>
+        <div id="visa"></div>
       </div>
     </div>
   </section>
@@ -128,6 +131,7 @@
           <th scope="col" class="n"><button type="button" data-o="rinde">Lo que rinde</button></th>
           <th scope="col" class="n"><button type="button" data-o="costo">Costo de vida</button></th>
           <th scope="col" class="n"><button type="button" data-o="vuelo">Tiquete</button></th>
+          <th scope="col"><button type="button" data-o="visa">Visa</button></th>
           <th scope="col">Fuentes</th>
         </tr></thead>
         <tbody></tbody>
