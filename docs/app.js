@@ -12,7 +12,7 @@
 
   const P = D.paises, porId = new Map(P.map((p) => [p.id, p])), porNum = new Map(P.filter((p) => p.num).map((p) => [p.num, p]));
   const COL = porId.get('COL');
-  const E = { id: 'ESP', anio: '2026', aux: false, vista: 'salario', modo: 'precio', estilo: 'eco', dias: 7, personas: 1, ingreso: 1750905, orden: 'veces', asc: false, todas: false };
+  const E = { id: 'ESP', anio: '2026', aux: false, vista: 'salario', modo: 'precio', estilo: 'eco', dias: 7, personas: 1, desde: 'BOG', ingreso: 1750905, orden: 'veces', asc: false, todas: false };
 
   // ---------- formato ----------
   const nf = (o) => new Intl.NumberFormat('es-CO', o);
@@ -28,6 +28,8 @@
   const plano = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
   const GT = (p) => `https://gotripzi.com/destinations/${p}/cost`, PRICELE = 'https://www.pricele.online/items/cappuccino';
+  const CLDR = 'https://www.unicode.org/cldr/charts/latest/supplemental/territory_language_information.html', EF = 'https://www.ef.com.co/epi/';
+  const EEUU = 'https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories.html', CANADA = (p) => `https://travel.gc.ca/destinations/${p.alerta.pagina}`;
   const fuente = (url, texto = 'Ver fuente') => `<a class="fuente" href="${esc(url)}" target="_blank" rel="noopener">${texto}<span class="oculto"> (abre otra página)</span></a>`;
   const estimado = (texto = 'Cómo se estimó') => `<a class="fuente" href="#t-metodo" data-ir="t-metodo">${texto}</a>`;
   const BOG = Object.fromEntries(D.bogota.map((b) => [b.clave, b]));
@@ -40,6 +42,12 @@
   const deBogota = (k, texto) => (BOG[k].fuente === 'supuesto' ? estimado(texto) : fuente(BOG[k].fuente, texto));
   const deAlla = (p, k, texto) => { const u = urlPrecio(p, k); return u ? fuente(u, texto) : estimado(); };
 
+  // ---------- ciudad de salida ----------
+  const SALIDA = { BOG: { ciudad: 'Bogotá', xy: [-74.15, 4.7] }, CLO: { ciudad: 'Cali', xy: [-76.38, 3.54] } };
+  try { if (SALIDA[localStorage.getItem('desde')]) E.desde = localStorage.getItem('desde'); } catch { /* sin almacenamiento */ }
+  const vuelo = (p) => (E.desde === 'CLO' ? p.vueloCali : p.vuelo);
+  const sale = () => SALIDA[E.desde].ciudad;
+
   // ---------- cálculos ----------
   const base = () => D.colombia[E.anio] + (E.aux ? D.colombia['auxilio' + E.anio] : 0);
   const efectivo = (p) => p.usd && p.tipo !== 'simbolico';
@@ -49,9 +57,11 @@
     salario: (p) => (efectivo(p) ? enCop(p) / base() : null),
     rinde: (p) => (efectivo(p) && p.rel ? enCop(p) / base() / p.rel.hogar : null),
     costo: (p) => p.rel?.hogar ?? null,
-    vuelo: (p) => (p.vuelo ? (p.vuelo.min + p.vuelo.max) / 2 : null),
+    vuelo: (p) => (vuelo(p) ? (vuelo(p).min + vuelo(p).max) / 2 : null),
     banco: (p) => p.banco?.nivel || null,
     visa: (p) => (p.visa ? NIVEL_VISA[p.visa.tipo] : null),
+    alerta: (p) => p.alerta?.nivel || null,
+    idioma: (p) => p.idioma?.nivel || null,
   };
   const css = (v) => `var(--${v})`;
   const CORTES = [0.25, 0.5, 0.8, 1.25, 2, 4], CORTES_COSTO = [0.5, 0.65, 0.85, 1.15, 1.4, 1.8], CORTES_VUELO = [2e6, 4e6, 6e6, 8e6];
@@ -60,12 +70,17 @@
     salario: { que: 'Cuántos salarios mínimos de Colombia equivalen a uno de cada país, al cambio de hoy.', cortes: CORTES, col: DIV, eti: ['¼', '½', '0,8', '1,25', '2', '4'], izq: 'Gana menos', der: 'Gana más' },
     rinde: { que: 'Lo mismo, pero ajustado a los precios de cada país: lo que ese sueldo alcanza a comprar allá.', cortes: CORTES, col: DIV, eti: ['¼', '½', '0,8', '1,25', '2', '4'], izq: 'Alcanza para menos', der: 'Alcanza para más' },
     costo: { que: 'Cuánto cuesta la vida frente a Colombia. En 1, cuesta igual.', cortes: CORTES_COSTO, col: DIV_INV, eti: ['0,5', '0,65', '0,85', '1,15', '1,4', '1,8'], izq: 'Más barato', der: 'Más caro' },
-    vuelo: { que: 'Tiquete de ida y vuelta desde Bogotá, precio medio por persona.', cortes: CORTES_VUELO, col: SEC, eti: ['$2 M', '$4 M', '$6 M', '$8 M'], izq: 'Más barato', der: 'Más caro' },
+    vuelo: { get que() { return `Tiquete de ida y vuelta desde ${sale()}, precio medio por persona.`; }, cortes: CORTES_VUELO, col: SEC, eti: ['$2 M', '$4 M', '$6 M', '$8 M'], izq: 'Más barato', der: 'Más caro' },
     banco: { que: 'Qué tan fácil es abrir una cuenta de ahorros siendo colombiano y sin vivir allá.', cortes: [1.5, 2.5], col: ['b1', 'b2', 'b3'].map(css), nombres: ['Basta el pasaporte', 'Con condiciones', 'Piden residencia o visa'] },
     visa: { que: 'Qué te piden para entrar como turista con pasaporte colombiano.', cortes: [1.5, 2.5], col: ['b1', 'b2', 'b3'].map(css), nombres: ['Sin visa', 'Por internet o al llegar', 'Visa antes de viajar'] },
+    alerta: { que: 'Alerta de viaje más alta entre las de Estados Unidos y Canadá. Colombia está en nivel 3.', cortes: [1.5, 2.5, 3.5], col: ['n0', 'r1', 'r2', 'r3'].map(css), nombres: ['1. Precaución normal', '2. Más precaución', '3. Replantear el viaje', '4. No viajar'] },
+    idioma: { que: 'Con qué idioma te puedes defender en cada país.', cortes: [1.5, 2.5], col: ['b1', 'b2', 'b3'].map(css), nombres: ['Español', 'Inglés', 'El idioma local'] },
   };
   const NIVEL = { 1: 'Suele bastar el pasaporte', 2: 'Se puede, con condiciones', 3: 'Casi siempre piden residencia o visa larga' };
   const VISA = { cedula: 'Entras sin visa, basta la cédula', libre: 'Entras sin visa', eta: 'Permiso electrónico antes de viajar', evisa: 'Visa por internet', llegada: 'Visa al llegar', visa: 'Necesitas visa antes de viajar' };
+  const ALERTA = { 1: 'Precaución normal', 2: 'Más precaución de lo normal', 3: 'Mejor replantear el viaje', 4: 'No viajar' };
+  const lista_y = (L) => (L.length < 2 ? L.join('') : L.slice(0, -1).join(', ') + ' y ' + L.at(-1));
+  const textoIdioma = (p) => { const i = p.idioma; return { 1: 'Te defiendes en español', 2: 'Te defiendes con inglés', 3: `Conviene saber ${i.oficiales[0]}` }[i.nivel] || `Se habla ${i.oficiales[0]}`; };
   const sinBanco = (p) => (p.banco ? 'Sin respuesta clara' : 'Aún sin investigar');
   const color = (p) => {
     const v = p && M[E.vista](p), V = VISTA[E.vista];
@@ -102,9 +117,11 @@
   $('#todo').onclick = () => svg.transition().duration(quieto).call(zoom.transform, d3.zoomIdentity);
   const textoVista = (p) => {
     const v = M[E.vista](p);
-    if (E.vista === 'vuelo') return p.vuelo ? `${millones(p.vuelo.min)} a ${millones(p.vuelo.max)}` : 'Punto de partida';
+    if (E.vista === 'vuelo') return vuelo(p) ? `${millones(vuelo(p).min)} a ${millones(vuelo(p).max)}` : 'Punto de partida';
     if (E.vista === 'banco') return p.id === 'COL' ? 'Tu país' : v ? NIVEL[v] : sinBanco(p);
     if (E.vista === 'visa') return p.id === 'COL' ? 'Tu país' : v ? VISA[p.visa.tipo] + (p.visa.dias ? `, ${p.visa.dias}` : '') : 'Sin dato';
+    if (E.vista === 'alerta') return p.id === 'COL' ? 'Tu país: nivel 3' : v ? `Nivel ${v}: ${ALERTA[v].toLowerCase()}` : 'Sin dato';
+    if (E.vista === 'idioma') return `${textoIdioma(p)}. Oficial: ${lista_y(p.idioma.oficiales)}`;
     if (v == null) return { sin_minimo: 'No tiene salario mínimo legal', simbolico: 'Mínimo simbólico, sin efecto' }[E.vista !== 'costo' && p.tipo] || 'Sin dato confiable';
     if (E.vista === 'costo') return `Vivir cuesta ${veces(v)} veces lo de Colombia`;
     return `${veces(v)} ${E.vista === 'rinde' ? 'mínimos de Colombia en poder de compra' : 'mínimos de Colombia'}`;
@@ -127,10 +144,10 @@
     for (const s of [formas, puntos]) s.style('fill', (d) => color(d.p)).classed('col', (d) => d.p?.id === 'COL').classed('sel', (d) => d.p?.id === E.id);
     formas.filter((d) => d.p?.id === E.id || d.p?.id === 'COL').raise();
     const p = porId.get(E.id);
-    ruta.attr('d', E.vista === 'vuelo' && p.vuelo ? trazo({ type: 'LineString', coordinates: [[-74.15, 4.7], [p.lon, p.lat]] }) : null);
+    ruta.attr('d', E.vista === 'vuelo' && vuelo(p) ? trazo({ type: 'LineString', coordinates: [SALIDA[E.desde].xy, [p.lon, p.lat]] }) : null);
     $('#mapaQue').textContent = V.que;
     $('#leyenda').innerHTML = `<div class="escala">${V.col.map((c, i) => `<div><i style="background:${c}"></i><span>${V.nombres ? V.nombres[i] : i === 0 ? '&lt; ' + V.eti[0] : i === V.col.length - 1 ? '&gt; ' + V.eti.at(-1) : `${V.eti[i - 1]}–${V.eti[i].replace('$', '')}`}</span></div>`).join('')}</div>
-      <div class="claves">${V.izq ? `<span>${V.izq} ← → ${V.der}</span>` : ''}<span><i class="c-col"></i>Colombia</span><span><i class="rayado"></i>${E.vista === 'banco' ? 'Sin investigar o sin respuesta clara' : E.vista === 'costo' || E.vista === 'visa' ? 'Sin dato' : E.vista === 'vuelo' ? 'No aplica' : 'Sin mínimo o sin dato'}</span></div>`;
+      <div class="claves">${V.izq ? `<span>${V.izq} ← → ${V.der}</span>` : ''}<span><i class="c-col"></i>Colombia</span><span><i class="rayado"></i>${E.vista === 'banco' ? 'Sin investigar o sin respuesta clara' : ['costo', 'visa', 'alerta'].includes(E.vista) ? 'Sin dato' : E.vista === 'idioma' ? 'Sin dato de inglés' : E.vista === 'vuelo' ? 'No aplica' : 'Sin mínimo o sin dato'}</span></div>`;
   };
 
   // ---------- ficha ----------
@@ -159,12 +176,14 @@
     if (p.monto && p.tipo !== 'simbolico') filas.push(['En su moneda', `${local(p.monto, p.moneda)} por ${p.unidad}`]);
     if (p.usd && p.tipo !== 'simbolico') filas.push(['En dólares, al mes', `US$${f0.format(p.usd)}`]);
     if (p.desde) filas.push(['Vigente desde', fecha(p.desde)]);
-    if (p.vuelo) filas.push([`Tiquete a ${esc(p.ciudad)}`, `${millones(p.vuelo.min)} a ${millones(p.vuelo.max)}`]);
+    if (vuelo(p)) filas.push([`Tiquete ${sale()} – ${esc(p.ciudad)}`, `${millones(vuelo(p).min)} a ${millones(vuelo(p).max)}`]);
     if (p.visa) filas.push(['Visa', VISA[p.visa.tipo]]);
+    if (p.idioma) filas.push(['Idioma', textoIdioma(p)]);
+    if (p.alerta) filas.push(['Alerta de viaje', `Nivel ${p.alerta.nivel} de 4`]);
     if (filas.length) h += `<dl class="datos">${filas.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
     if (p.nota) h += `<p class="nota">${esc(p.nota)}</p>`;
     if (p.confianza === 'baja') h += '<p class="aviso">Dato con poca certeza: las fuentes no coinciden o son viejas.</p>';
-    h += `<div class="fuentes"><h3>Fuentes</h3>${f ? fuente(f.url, 'Salario de allá: ' + esc(f.nombre)) : ''}${fuente(FUENTE_COL[E.anio], `Salario de Colombia ${E.anio}`)}${fuente('https://www.exchangerate-api.com', 'Tasa de cambio')}${p.rel ? fuente('https://www.worldbank.org/en/programs/icp', 'Costo de vida: Banco Mundial') + fuente('https://www.imf.org/en/publications/weo', 'Costo de vida: FMI') : ''}${p.vuelo.fuente ? fuente(p.vuelo.fuente, 'Tiquete') : estimado('Cómo se estimó el tiquete')}${p.visa ? fuente(p.visa.url, 'Visa') : ''}</div>`;
+    h += `<div class="fuentes"><h3>Fuentes</h3>${f ? fuente(f.url, 'Salario de allá: ' + esc(f.nombre)) : ''}${fuente(FUENTE_COL[E.anio], `Salario de Colombia ${E.anio}`)}${fuente('https://www.exchangerate-api.com', 'Tasa de cambio')}${p.rel ? fuente('https://www.worldbank.org/en/programs/icp', 'Costo de vida: Banco Mundial') + fuente('https://www.imf.org/en/publications/weo', 'Costo de vida: FMI') : ''}${vuelo(p).fuente ? fuente(vuelo(p).fuente, 'Tiquete') : estimado('Cómo se estimó el tiquete')}${p.visa ? fuente(p.visa.url, 'Visa') : ''}${fuente(CLDR, 'Idioma')}${fuente(p.alerta.pagina ? CANADA(p) : EEUU, 'Alerta de viaje')}</div>`;
     $('#ficha').innerHTML = h;
   };
 
@@ -205,30 +224,45 @@
   const viaje = (p, d, e) => {
     const q = p.precio, c = D.cop, cama = q['cama' + e], com = q['com' + e];
     const v = { tiq: M.vuelo(p), cama: cama[0] * c * (d - 1), com: com[0] * c * d, pas: q.pasaje ? q.pasaje[0] * c * 4 * d : 0 };
-    v.alla = v.cama + v.com + v.pas; v.total = v.tiq + v.alla; v.dia = (cama[0] + com[0] + (q.pasaje?.[0] || 0) * 4) * c;
+    v.alla = v.cama + v.com + v.pas; v.visa = M.visa(p) > 1 ? (p.visa.usd == null ? null : p.visa.usd * c) : 0; v.total = v.tiq + v.alla + (v.visa || 0); v.dia = (cama[0] + com[0] + (q.pasaje?.[0] || 0) * 4) * c;
     v.estimado = !cama[1] || !com[1];
     return v;
   };
 
   // ---------- ranking ----------
-  const R = { por: 'total', visa: 1, dias: 7, estilo: 'eco', todos: false };
+  const R = { por: 'total', visa: 1, alerta: 4, idioma: 3, dias: 7, estilo: 'eco', todos: false };
+  const chevere = (p) => { const a = p.atractivo; if (!a) return ''; const igual = p.ciudad === p.nombre; return `<details class="chevere"><summary>¿Qué hay de chévere?</summary>
+          <p><b>${igual ? '' : 'Llegas a '}${esc(p.ciudad)}.</b> ${esc(a.ciudad)}</p><p><b>Más allá.</b> ${esc(a.pais)}</p>
+          <p class="enlaces">${fuente(a.guiaCiudad, 'Guía de ' + esc(p.ciudad))}${a.guiaPais === a.guiaCiudad ? '' : fuente(a.guiaPais, 'Guía de ' + esc(p.nombre))}</p></details>`; };
   const pintarRanking = () => {
-    const aptos = P.filter((p) => p.vuelo?.fuente && p.precio?.camaeco && p.visa);
-    const L = aptos.filter((p) => M.visa(p) <= R.visa).map((p) => ({ p, v: viaje(p, R.dias, R.estilo) })).sort((a, b) => a.v[R.por] - b.v[R.por]);
+    const aptos = P.filter((p) => vuelo(p)?.fuente && p.precio?.camaeco && p.visa);
+    const L = aptos.filter((p) => M.visa(p) <= R.visa && M.alerta(p) <= R.alerta && (M.idioma(p) || 3) <= R.idioma).map((p) => ({ p, v: viaje(p, R.dias, R.estilo) })).sort((a, b) => a.v[R.por] - b.v[R.por]);
+    $('#rkDesde').textContent = sale();
+    if (!L.length) { $('#ranking').innerHTML = '<p class="lectura">Ningún país cumple todos los filtros. Prueba quitando alguno.</p>'; return; }
     const max = Math.max(...L.map((x) => x.v[R.por])), [uno] = L, m = uno.v[R.por] / base();
     const que = { total: `Viajar ${R.dias} días a ${esc(uno.p.nombre)} es lo más barato`, tiq: `El tiquete a ${esc(uno.p.nombre)} es el más barato`, dia: `${esc(uno.p.nombre)} es donde menos se gasta por día` }[R.por];
     const parte = (x, c) => `<i class="${c}" style="width:${((x / max) * 100).toFixed(1)}%"></i>`;
     $('#ranking').innerHTML = `<p class="lectura">${que}: unos <b>${cop(uno.v[R.por])}</b> por persona, ${m < 1 ? `el ${f0.format(m * 100)} % de un salario mínimo` : `${veces(m)} salarios mínimos`}.</p>
-      ${R.por === 'total' ? '<div class="claves nota"><span><i class="k-tiq"></i>Tiquete de ida y vuelta</span><span><i class="k-alla"></i>Dormir, comer y moverse</span></div>' : ''}
+      ${R.por === 'total' ? '<div class="claves nota"><span><i class="k-tiq"></i>Tiquete de ida y vuelta</span><span><i class="k-alla"></i>Dormir, comer y moverse</span>' + (R.visa > 1 ? '<span><i class="k-visa"></i>Visa</span>' : '') + '</div>' : ''}
       <ol class="puestos">${L.slice(0, R.todos ? L.length : 10).map(({ p, v }, i) => `<li><b class="puesto">${i + 1}</b><div>
         <header><button type="button" data-id="${p.id}">${esc(p.nombre)}</button><span>${R.por !== 'tiq' && v.estimado ? '≈ ' : ''}${cop(v[R.por])}</span></header>
-        <div class="tira">${R.por === 'total' ? parte(v.tiq, 'k-tiq') + parte(v.alla, 'k-alla') : parte(v[R.por], R.por === 'tiq' ? 'k-tiq' : 'k-alla')}</div>
-        <p>${R.por === 'total' ? `Tiquete ${millones(v.tiq)}, allá ${millones(v.alla)}. ` : R.por === 'tiq' ? `De ${millones(p.vuelo.min)} a ${millones(p.vuelo.max)}, a ${esc(p.ciudad)}. ` : ''}${VISA[p.visa.tipo]}.</p>
-        <p class="enlaces">${R.por === 'dia' ? '' : fuente(p.vuelo.fuente, 'Tiquete')}${R.por === 'tiq' ? '' : v.estimado ? estimado('Gasto allá: estimado') : deAlla(p, 'cama' + R.estilo, 'Gasto allá')}${fuente(p.visa.url, 'Visa')}</p></div></li>`).join('')}</ol>
+        <div class="tira">${R.por === 'total' ? parte(v.tiq, 'k-tiq') + parte(v.alla, 'k-alla') + (v.visa ? parte(v.visa, 'k-visa') : '') : parte(v[R.por], R.por === 'tiq' ? 'k-tiq' : 'k-alla')}</div>
+        <p>${R.por === 'total' ? `Tiquete ${millones(v.tiq)}, allá ${millones(v.alla)}${v.visa ? `, visa ${cop(v.visa)}` : ''}. ` : R.por === 'tiq' ? `De ${millones(vuelo(p).min)} a ${millones(vuelo(p).max)}, a ${esc(p.ciudad)}. ` : ''}${VISA[p.visa.tipo]}${v.visa === null ? ' (no encontré el costo, no está sumada)' : v.visa === 0 && M.visa(p) > 1 ? ', sin costo' : ''}. ${textoIdioma(p)}. <span class="alerta"><i style="background:var(--${['n0', 'r1', 'r2', 'r3'][p.alerta.nivel - 1]})"></i>Alerta ${p.alerta.nivel} de 4</span></p>
+        <p class="enlaces">${R.por === 'dia' ? '' : fuente(vuelo(p).fuente, 'Tiquete')}${R.por === 'tiq' ? '' : v.estimado ? estimado('Gasto allá: estimado') : deAlla(p, 'cama' + R.estilo, 'Gasto allá')}${fuente(p.visa.urlCosto || p.visa.url, 'Visa')}${fuente(p.alerta.pagina ? CANADA(p) : EEUU, 'Alerta')}</p>${chevere(p)}</div></li>`).join('')}</ol>
       ${L.length > 10 ? `<button type="button" class="ver-mas" id="rkMas">${R.todos ? 'Ver solo los 10 primeros' : `Ver los ${L.length} países`}</button>` : ''}
-      <p class="nota">Solo entran los ${aptos.length} países con tiquete publicado y precios de estadía. ≈ quiere decir que dormir o comer allá está estimado. No suma la visa, el seguro ni los paseos, y no mide qué tan seguro es el país.</p>`;
+      <p class="nota">Solo entran los ${aptos.length} países con tiquete publicado desde ${sale()} y precios de estadía. ≈ quiere decir que dormir o comer allá está estimado. No suma el seguro ni los paseos. La alerta va de 1 a 4 y es la más alta entre las de Estados Unidos y Canadá: a Colombia le ponen 3.</p>`;
   };
-  $('#rkFiltros').onchange = (e) => { const c = e.target.dataset.c, v = e.target.value; R[c] = c === 'visa' || c === 'dias' ? +v : v; pintarRanking(); };
+  const ponerDesde = (v) => {
+    E.desde = v;
+    try { localStorage.setItem('desde', v); } catch { /* sin almacenamiento */ }
+    $('#rkFiltros [data-c=desde]').value = v;
+    $('#salida').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === v));
+  };
+  $('#rkFiltros').onchange = (e) => {
+    const c = e.target.dataset.c, v = e.target.value;
+    if (c === 'desde') { ponerDesde(v); pintar(); return; }
+    R[c] = ['visa', 'dias', 'alerta', 'idioma'].includes(c) ? +v : v; pintarRanking();
+  };
   $('#ranking').onclick = (e) => {
     if (e.target.id === 'rkMas') { R.todos = !R.todos; pintarRanking(); if (!R.todos) $('#t-ranking').scrollIntoView(); return; }
     const id = e.target.dataset.id; if (!id) return;
@@ -241,22 +275,23 @@
 
   // ---------- viajar ----------
   const pintarViajar = () => {
-    const p = porId.get(E.id), q = p.precio, n = esc(p.ciudad), caja = $('#viajar'), v = p.vuelo, g = E.personas, d = E.dias, e = E.estilo;
+    const p = porId.get(E.id), q = p.precio, n = esc(p.ciudad), caja = $('#viajar'), v = vuelo(p), g = E.personas, d = E.dias, e = E.estilo;
     const tiq = ((v.min + v.max) / 2) * g;
-    const enlace = `https://www.google.com/travel/flights?hl=es&curr=COP&q=${encodeURIComponent(`vuelos de Bogotá a ${p.ciudad}`)}`;
+    const enlace = `https://www.google.com/travel/flights?hl=es&curr=COP&q=${encodeURIComponent(`vuelos de ${sale()} a ${p.ciudad}`)}`;
     const boton = `<a class="boton" href="${enlace}" target="_blank" rel="noopener">Ver tiquetes reales a ${n}</a>`;
     if (!q?.camaeco) { caja.innerHTML = `<p class="total">${cop(tiq)}</p><p>en tiquetes. No hay precios confiables de alojamiento y comida para ${esc(p.nombre)}.</p><p class="enlaces nota">${v.fuente ? fuente(v.fuente, 'Fuente del tiquete') : estimado('Cómo se estimó el tiquete')}</p>${boton}`; return; }
     const c = D.cop, cama = q['cama' + e], com = q['com' + e], pas = q.pasaje, x = viaje(p, d, e);
     const filas = [
-      ['Tiquetes ida y vuelta', `${millones(v.min)} a ${millones(v.max)} por persona`, tiq, v.fuente ? fuente(v.fuente) : estimado()],
+      [`Tiquetes ida y vuelta desde ${sale()}`, `${millones(v.min)} a ${millones(v.max)} por persona`, tiq, v.fuente ? fuente(v.fuente) : estimado()],
       [`Alojamiento, ${d - 1} ${d === 2 ? 'noche' : 'noches'}`, `${cop(cama[0] * c)} por persona y noche`, x.cama * g, deAlla(p, 'cama' + e)],
       [`Comida, ${d} días`, `${cop(com[0] * c)} por persona y día, ${e === 'eco' ? 'entre supermercado y puestos de calle' : 'en restaurantes'}`, x.com * g, deAlla(p, 'com' + e)],
       ...(pas ? [['Metro o bus', '4 pasajes al día', x.pas * g, deAlla(p, 'pasaje')]] : []),
+      ...(x.visa ? [['Visa', esc(p.visa.costo), x.visa * g, fuente(p.visa.urlCosto)]] : []),
     ];
-    const t = d3.sum(filas, (f) => f[2]), v3 = M.visa(p) > 1;
+    const t = d3.sum(filas, (f) => f[2]);
     caja.innerHTML = `<p class="total">≈ ${cop(t)}</p><p>Son <b>${veces(t / base())} salarios mínimos</b> de Colombia${g > 1 ? ` para ${g} personas` : ''}.</p>
       <ul class="cuenta">${filas.map(([a, b, x, y]) => `<li><span>${a}<small>${b}</small><small>${y}</small></span><span>${cop(x)}</span></li>`).join('')}</ul>
-      ${boton}<p class="nota">No incluye ${v3 ? 'la visa, ' : ''}seguro, paseos ni compras. ${{ momondo: `El rango del tiquete es el que Momondo da como normal para esta ruta (${v.fecha}).`, copa: `El rango del tiquete va de la tarifa más baja a la más alta entre las mejores de cada mes en Copa (${v.fecha}).` }[v.tipo] || 'El rango del tiquete se estima por distancia.'} Los precios cambian mucho según la fecha.</p>`;
+      ${boton}<p class="nota">No incluye ${x.visa === null ? 'la visa, ' : ''}seguro, paseos ni compras. ${{ momondo: `El rango del tiquete es el que Momondo da como normal para esta ruta (${v.fecha}).`, copa: `El rango del tiquete va de la tarifa más baja a la más alta entre las mejores de cada mes en Copa (${v.fecha}).` }[v.tipo] || (E.desde === 'CLO' ? 'El tiquete desde Cali no tiene rango publicado: se calcula a partir del de Bogotá.' : 'El rango del tiquete se estima por distancia.')} Los precios cambian mucho según la fecha.</p>`;
   };
 
   // ---------- visa ----------
@@ -269,6 +304,28 @@
       ${v.nota ? `<p class="nota">${esc(v.nota)}</p>` : ''}${v.confirma ? `<p class="aviso">Las fuentes no coinciden. ${esc(v.confirma)}</p>` : ''}
       <p class="enlaces">${fuente(v.url, 'Fuente de la visa')}${v.urlCosto ? fuente(v.urlCosto, 'Fuente del costo') : ''}</p>
       <p class="nota">Las reglas cambian. Confirma con la embajada o la aerolínea antes de comprar el tiquete.</p>`;
+  };
+
+  // ---------- idioma y seguridad ----------
+  const pintarIdioma = () => {
+    const p = porId.get(E.id), i = p.idioma, n = i.nivel;
+    const filas = [[i.oficiales.length > 1 ? 'Idiomas oficiales' : 'Idioma oficial', lista_y(i.oficiales)]];
+    if (i.es >= 40 && !i.oficiales.includes('español')) filas.push(['Hablan español', `${i.es} %`]);
+    if (i.en && !(n === 1 && i.en < 5)) filas.push(['Hablan inglés', `${i.en} %`]);
+    if (i.ef) filas.push(['Nivel de inglés (EF)', `${i.ef}: ${i.ef >= 600 ? 'muy alto' : i.ef >= 550 ? 'alto' : i.ef >= 500 ? 'medio' : i.ef >= 450 ? 'bajo' : 'muy bajo'}`]);
+    if (filas.length === 1 && n !== 1) filas.push(['Inglés', 'Sin dato']);
+    $('#idioma').innerHTML = `<p class="nivel"><i ${n ? `style="background:var(--b${n})"` : 'class="rayado"'}></i>${textoIdioma(p)}</p>
+      <dl class="datos">${filas.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
+      <p class="enlaces">${fuente(CLDR, 'Idiomas del país')}${i.ef ? fuente(EF, 'Índice de inglés') : ''}</p>
+      <p class="nota">Es un promedio de todo el país. En zonas turísticas suele haber más inglés, y en el campo, menos. Para vivir o trabajar casi siempre piden el idioma local.</p>`;
+  };
+  const pintarSeguridad = () => {
+    const p = porId.get(E.id), a = p.alerta, dia = (f) => { const [y, m, d] = f.split('-'); return `${+d} ${MES[m - 1]} ${y}`; };
+    const fila = (quien, n, f) => `<div><dt>${quien}</dt><dd>${n ? `Nivel ${n}<small>${dia(f)}</small>` : 'No publica alerta'}</dd></div>`;
+    $('#seguridad').innerHTML = `<p class="nivel"><i style="background:var(--${['n0', 'r1', 'r2', 'r3'][a.nivel - 1]})"></i>${ALERTA[a.nivel]}</p>
+      <dl class="datos">${fila('Estados Unidos', a.eeuu, a.fechaEeuu)}${fila('Canadá', a.canada, a.fechaCanada)}</dl>
+      <p class="enlaces">${a.eeuu ? fuente(EEUU, 'Alertas de Estados Unidos') : ''}${a.pagina ? fuente(CANADA(p), 'Alerta de Canadá') : ''}</p>
+      <p class="nota">Va de 1 (precaución normal) a 4 (no viajar), y se muestra la más alta. Son avisos pensados para sus propios ciudadanos: a Colombia le ponen nivel ${COL.alerta.eeuu} y ${COL.alerta.canada}. Muchas veces el riesgo es solo en algunas zonas, así que lee el detalle.${p.id === 'PSE' ? ' Estados Unidos pone nivel 4 a Gaza y 3 a Cisjordania.' : ''}</p>`;
   };
 
   // ---------- bancos ----------
@@ -288,7 +345,7 @@
   };
 
   // ---------- tabla ----------
-  const clave = { nombre: (p) => p.nombre, salario: M.salario, veces: M.salario, rinde: M.rinde, costo: M.costo, vuelo: M.vuelo, visa: M.visa };
+  const clave = { nombre: (p) => p.nombre, salario: M.salario, veces: M.salario, rinde: M.rinde, costo: M.costo, vuelo: M.vuelo, visa: M.visa, alerta: M.alerta };
   const pintarTabla = () => {
     const t = plano($('#filtro').value.trim()), reg = $('#region').value, g = clave[E.orden];
     let L = P.filter((p) => (!t || plano(p.nombre).includes(t)) && (!reg || p.region === reg));
@@ -300,8 +357,8 @@
       const v = M.salario(p), r = M.rinde(p), raya = '<td class="n">–</td>';
       return `<tr class="${p.id === E.id ? 'sel' : ''}"><td><button type="button" data-id="${p.id}">${esc(p.nombre)}</button></td>
         ${v != null ? `<td class="n">${cop(enCop(p))}<small>${local(p.id === 'COL' ? base() : p.mensual, p.moneda)}</small></td><td class="n">${veces(v)}</td>` : `<td class="n">${{ sin_minimo: 'No tiene', simbolico: 'Simbólico' }[p.tipo] || 'Sin dato'}</td>${raya}`}
-        ${r != null ? `<td class="n">${veces(r)}</td>` : raya}${p.rel ? `<td class="n">${veces(p.rel.hogar)}</td>` : raya}${p.vuelo ? `<td class="n">${millones(M.vuelo(p))}</td>` : raya}<td>${p.visa ? ['Sin visa', 'En línea o al llegar', 'Con visa'][M.visa(p) - 1] : '–'}</td><td>${D.fuentes[p.fuente] ? fuente(D.fuentes[p.fuente].url, 'Salario') : ''}${p.banco ? fuente(p.banco.url, 'Bancos') : ''}${p.visa ? fuente(p.visa.url, 'Visa') : ''}</td></tr>`;
-    }).join('') || '<tr><td colspan="8">Ningún país coincide con la búsqueda.</td></tr>';
+        ${r != null ? `<td class="n">${veces(r)}</td>` : raya}${p.rel ? `<td class="n">${veces(p.rel.hogar)}</td>` : raya}${vuelo(p) ? `<td class="n">${millones(M.vuelo(p))}</td>` : raya}<td>${p.visa ? ['Sin visa', 'En línea o al llegar', 'Con visa'][M.visa(p) - 1] : '–'}</td><td>${p.alerta.nivel} de 4</td><td>${esc(lista_y(p.idioma.oficiales))}</td><td>${D.fuentes[p.fuente] ? fuente(D.fuentes[p.fuente].url, 'Salario') : ''}${p.banco ? fuente(p.banco.url, 'Bancos') : ''}${p.visa ? fuente(p.visa.url, 'Visa') : ''}</td></tr>`;
+    }).join('') || '<tr><td colspan="10">Ningún país coincide con la búsqueda.</td></tr>';
     document.querySelectorAll('#tabla th').forEach((th) => { const o = th.firstElementChild?.dataset.o; if (o === E.orden) th.setAttribute('aria-sort', E.asc ? 'ascending' : 'descending'); else th.removeAttribute('aria-sort'); });
     const b = $('#verMas'); b.hidden = L.length <= 25 || !!t || !!reg; b.textContent = E.todas ? 'Ver menos' : `Ver los ${L.length} países`;
   };
@@ -347,6 +404,7 @@
   $('#auxilio').onchange = (e) => { E.aux = e.target.checked; cambiarBase(); };
   grupo('#vistas', (v) => { E.vista = v; pintarMapa(); });
   grupo('#modoPrecios', (v) => { E.modo = v; pintarPrecios(); });
+  grupo('#salida', (v) => { ponerDesde(v); pintar(); });
   grupo('#estilo', (v) => { E.estilo = v; pintarViajar(); });
   for (const c of ['dias', 'personas']) $('#' + c).oninput = (e) => { E[c] = +e.target.value; $(`#${c}V`).textContent = E[c]; pintarViajar(); };
   $('#rapidos').onclick = (e) => { const n = +e.target.dataset.n; if (n) { nMin = n; ponerIngreso(Math.round(base() * n)); } };
@@ -360,7 +418,7 @@
     setTimeout(() => { b.textContent = 'Compartir'; }, 1800);
   };
 
-  function pintar() { pintarMapa(); pintarFicha(); pintarRanking(); pintarPrecios(); pintarVivir(); pintarViajar(); pintarVisa(); pintarBancos(); pintarTabla(); }
+  function pintar() { pintarMapa(); pintarFicha(); pintarRanking(); pintarPrecios(); pintarVivir(); pintarViajar(); pintarVisa(); pintarIdioma(); pintarSeguridad(); pintarBancos(); pintarTabla(); }
   function elegir(id) { E.id = id; inp.value = porId.get(id).nombre; history.replaceState(null, '', '#' + id); pintar(); }
 
   // ---------- método ----------
@@ -370,9 +428,12 @@
     <div><h3>Lo que rinde</h3><p>Es la paridad de poder adquisitivo. Uso los índices de precios del Programa de Comparación Internacional (Banco Mundial, 2021) y los actualizo con los factores del FMI para 2026 y la tasa de cambio de hoy: 1 dólar = ${copExacto(D.cop)}.</p></div>
     <div><h3>Precios</h3><p>Las comidas, el transporte y el alojamiento son precios publicados cuando los hay. Los que llevan ≈ son estimados a partir del nivel de precios del país. Al probar el cálculo donde sí hay precio real, el error típico fue de ${pc(e.cafe)} en café, ${pc(e.almuerzo)} en almuerzo, ${pc(e.camamid)} en hotel, ${pc(e.pasaje)} en transporte y ${pc(e.arriendo)} en arriendo. Fuera de Colombia, los servicios, el mercado y el desayuno siempre son estimados.</p></div>
     <div><h3>Arriendos</h3><p>Hay precio publicado para ${P.filter((p) => p.renta).length} ciudades: un apartamento de una habitación en el centro. Casi todos vienen de Numbeo, donde la gente reporta lo que paga, a través de Deutsche Bank y otros informes de 2026. Unos pocos usan otro método, así que compáralos con cuidado. Donde no hay precio publicado, el cálculo puede quedar por encima de lo real en los países más baratos: en Egipto e India se pasa un 50 %.</p></div>
-    <div><h3>Visas</h3><p>Comparé Wikipedia y Passport Index a finales de 2026. Cuando no coinciden, la ficha lo avisa. El costo aparece solo donde lo encontré, y casi nunca incluye los servicios del centro de visas.</p></div>
-    <div><h3>Tiquetes</h3><p>Hay precio publicado para ${P.filter((p) => p.vuelo?.fuente).length} países. Casi todos son el rango normal de ida y vuelta desde Bogotá que muestra Momondo, consultado a finales de diciembre de 2026. Cuba y Trinidad y Tobago salen de las tarifas más bajas de cada mes en Copa. Los demás se calculan por distancia: al probar ese cálculo donde sí hay precio, el error típico fue de ${pc(e.vuelo)}, pero en destinos con pocos vuelos puede quedar muy por debajo. Antes de decidir, mira el precio real con el botón.</p></div>
-    <div><h3>Ranking de viajes</h3><p>Suma el punto medio del tiquete y lo que cuesta dormir, comer y moverse allá, por persona. Una semana son 7 días de comida y transporte y 6 noches. Solo entran países con tiquete publicado.</p></div>
+    <div><h3>Visas</h3><p>Comparé Wikipedia y Passport Index a finales de 2026. Cuando no coinciden, la ficha lo avisa. El costo aparece solo donde lo encontré, y casi nunca incluye los servicios del centro de visas. Cuando lo hay, se suma al total del viaje, convertido a pesos con la tasa de hoy. A la visa de Estados Unidos no le sumo el cobro nuevo de US$250, porque no está claro si ya rige.</p></div>
+    <div><h3>Idioma</h3><p>Los idiomas oficiales y el porcentaje que habla cada uno vienen de Unicode (CLDR). El nivel de inglés es el índice de EF de 2026. Digo que te defiendes con inglés cuando es oficial, lo habla al menos la mitad de la gente o EF lo califica como alto.</p></div>
+    <div><h3>Qué hay de chévere</h3><p>Es un resumen escrito para esta página, y los lugares están revisados contra las guías de Wikivoyage, que están en inglés. Solo lo tienen los países del ranking.</p></div>
+    <div><h3>Seguridad</h3><p>Son las alertas oficiales de viaje de Estados Unidos y Canadá, bajadas de sus datos abiertos. Canadá usa cuatro frases en vez de números, y las paso a la misma escala de 1 a 4. También influyen razones políticas, no solo el delito.</p></div>
+    <div><h3>Tiquetes</h3><p>Hay precio publicado para ${P.filter((p) => p.vuelo?.fuente).length} países desde Bogotá y ${P.filter((p) => p.vueloCali?.fuente).length} desde Cali. Casi todos son el rango normal de ida y vuelta que muestra Momondo, consultado a finales de diciembre de 2026. Cuba y Trinidad y Tobago salen de las tarifas más bajas de cada mes en Copa. Desde Cali, lo que falta se calcula a partir del precio de Bogotá, con un error típico de ${pc(e.cali)}. Desde Bogotá, por distancia: al probar ese cálculo donde sí hay precio, el error típico fue de ${pc(e.vuelo)}, pero en destinos con pocos vuelos puede quedar muy por debajo. Antes de decidir, mira el precio real con el botón.</p></div>
+    <div><h3>Ranking de viajes</h3><p>Suma el punto medio del tiquete, lo que cuesta dormir, comer y moverse allá, y la visa, por persona. Una semana son 7 días de comida y transporte y 6 noches. Solo entran países con tiquete publicado.</p></div>
     <div><h3>Bancos</h3><p>Revisé ${P.filter((p) => p.banco).length} países a finales de 2026, con normas oficiales, páginas de bancos y guías para extranjeros. Los requisitos cambian y dependen de la sucursal, así que sirven para saber por dónde empezar.</p></div>
     <details><summary>Ver todas las fuentes</summary><ul>
       <li><a href="https://www.exchangerate-api.com">Rates By Exchange Rate API</a> (tasas de cambio)</li>
@@ -392,5 +453,5 @@
   addEventListener('hashchange', () => { const id = deHash(); if (id && id !== E.id) elegir(id); });
   addEventListener('resize', tamPunto);
   E.id = deHash() || 'ESP'; inp.value = porId.get(E.id).nombre;
-  tamPunto(); pintar();
+  ponerDesde(E.desde); tamPunto(); pintar();
 })();

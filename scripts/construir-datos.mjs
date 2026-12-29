@@ -82,7 +82,8 @@ const km = (a, b, c, d) => {
   return 12742 * Math.asin(Math.sqrt(x));
 };
 const BOG = [4.7, -74.15];
-const rutas = Object.fromEntries(csv('vuelos.csv').map((v) => [v.iso3, { min: +v.min, max: +v.max, fuente: v.fuente, tipo: v.tipo, fecha: v.fecha }]));
+const leerRutas = (f) => Object.fromEntries(csv(f).map((v) => [v.iso3, { min: +v.min, max: +v.max, fuente: v.fuente, tipo: v.tipo, fecha: v.fecha }]));
+const rutas = leerRutas('vuelos.csv'), rutasCali = leerRutas('vuelos-cali.csv');
 // Recta en escala log-log: el precio crece con la distancia, pero cada vez menos.
 const ajuste = (rutas, campo) => {
   const X = rutas.map((v) => Math.log(v.km)), Y = rutas.map((v) => Math.log(v[campo]));
@@ -134,6 +135,13 @@ const estimar = porKm(conRuta);
 for (const p of paises) if (p.km) p.vuelo = rutas[p.id] || estimar(p.km);
 const errVuelo = conRuta.map((r) => { const e = porKm(conRuta.filter((x) => x !== r))(r.km); return Math.abs(Math.log((e.min + e.max) / (r.min + r.max))); }).sort((a, b) => a - b);
 const errorVuelo = Math.exp(errVuelo[errVuelo.length >> 1]) - 1;
+// Desde Cali: lo publicado, o el precio desde Bogotá por la relación típica entre las dos ciudades.
+const medio = (v) => v.min + v.max, mediana = (L) => [...L].sort((a, b) => a - b)[L.length >> 1];
+const dobles = paises.filter((p) => rutas[p.id] && rutasCali[p.id]).map((p) => medio(rutasCali[p.id]) / medio(rutas[p.id]));
+const relCali = mediana(dobles), errorCali = Math.exp(mediana(dobles.map((r) => Math.abs(Math.log(r / relCali))))) - 1;
+for (const id in rutasCali) if (!paises.some((p) => p.id === id)) aviso.push(`${id}: tiquete de Cali sin país`);
+for (const p of paises) if (p.vuelo) p.vueloCali = rutasCali[p.id] || { min: redondo(p.vuelo.min * relCali), max: redondo(p.vuelo.max * relCali) };
+console.log(`Desde Cali: ${Object.keys(rutasCali).length} publicados, cuesta x${relCali.toFixed(2)} de lo de Bogotá, error típico ±${Math.round(errorCali * 100)}%`);
 console.log(`Tiquetes: ${conRuta.length} publicados, error típico por distancia ±${Math.round(errorVuelo * 100)}%`);
 for (const p of paises) if (p.precios) for (const k in p.precios) p.precios[k] = +(p.precios[k] / 1).toFixed(4);
 const relCol = { ...col.precios };
@@ -154,6 +162,9 @@ for (const k of Object.keys(bogota)) if (!['desayuno', 'servicios', 'mercado'].i
 const rentas = Object.fromEntries(csv('arriendos.csv').map((r) => [r.iso3, r]));
 for (const r of Object.values(rentas)) if (r.iso3 !== 'COL') anotar(r.iso3, 'arriendo', +r.monto / tasa[r.moneda]);
 const visas = Object.fromEntries(csv('visas.csv').map((v) => [v.iso3, v]));
+const seguridad = Object.fromEntries(csv('seguridad.csv').map((s) => [s.iso3, s]));
+const atractivos = Object.fromEntries(csv('atractivos.csv').map((a) => [a.iso3, a]));
+const idiomas = Object.fromEntries(csv('idiomas.csv').map((i) => [i.iso3, i]));
 const bancos = Object.fromEntries(csv('bancos.csv').map((b) => [b.iso3, b]));
 const recta = {};
 for (const k of ['cafe', 'almuerzo', 'cena', 'cerveza', 'pasaje', 'camaeco', 'camamid', 'comeco', 'commid', 'arriendo']) {
@@ -184,7 +195,14 @@ for (const p of paises) {
   if (d) p.paginaPrecios = d.pagina;
   if (rentas[p.id]) p.renta = { ciudad: rentas[p.id].ciudad, clave: rentas[p.id].clave };
   const v = visas[p.id];
-  if (v) p.visa = { tipo: v.tipo, dias: v.dias, costo: v.costo, nota: v.nota, confirma: v.confirma, url: v.url, urlCosto: v.url_costo };
+  if (v) p.visa = { tipo: v.tipo, dias: v.dias, costo: v.costo, nota: v.nota, confirma: v.confirma, url: v.url, urlCosto: v.url_costo, usd: v.monto === '' ? null : +(+v.monto / tasa[v.moneda]).toFixed(2) };
+  if (v?.monto && !tasa[v.moneda]) aviso.push(`${p.id}: visa sin tasa para ${v.moneda}`);
+  const at = atractivos[p.id];
+  if (at) p.atractivo = { ciudad: at.ciudad, pais: at.pais, guiaCiudad: at.guia_ciudad, guiaPais: at.guia_pais };
+  const i = idiomas[p.id];
+  if (i) p.idioma = { oficiales: i.oficiales.split('|'), nivel: +i.nivel || null, es: +i.espanol, en: +i.ingles, ef: +i.ef || null };
+  const g = seguridad[p.id];
+  if (g && (g.eeuu || g.canada)) p.alerta = { nivel: Math.max(+g.eeuu, +g.canada), eeuu: +g.eeuu || null, fechaEeuu: g.fecha_eeuu, canada: +g.canada || null, fechaCanada: g.fecha_canada, pagina: g.pagina_canada };
   const b = bancos[p.id];
   if (b) p.banco = { nivel: +b.nivel, bancos: b.bancos.split('|'), facil: b.facil, requisitos: b.requisitos, ojo: b.ojo, tipo: b.tipo, url: b.url };
 }
@@ -194,7 +212,7 @@ const salida = {
   actualizado: new Date(fx.time_last_update_unix * 1000).toISOString().slice(0, 10),
   cop: tasa.COP, colombia: { 2026: 1750905, 2027: 1927746, auxilio2026: 249095, auxilio2027: 294254 },
   bogota: csv('bogota.csv').map((b) => ({ ...b, precio: +b.precio })),
-  error: { ...Object.fromEntries(Object.entries(recta).map(([k, r]) => [k, +r.error.toFixed(2)])), vuelo: +errorVuelo.toFixed(2) },
+  error: { ...Object.fromEntries(Object.entries(recta).map(([k, r]) => [k, +r.error.toFixed(2)])), vuelo: +errorVuelo.toFixed(2), cali: +errorCali.toFixed(2) },
   fuentes: Object.fromEntries(csv('fuentes.csv').map((f) => [f.clave, { nombre: f.nombre, url: f.url }])), paises,
 };
 fs.mkdirSync(path.join(RAIZ, 'docs/datos'), { recursive: true });

@@ -172,12 +172,12 @@ STP;3000;mes;1;STN;2025;sectorial;baja;afexponent;Sector público.
 GMB;50;día;26;GMD;2015;sectorial;baja;oit;
 AUT;;;;EUR;;sin_minimo;alta;wikipedia;Se fija por convenios colectivos de cada sector.
 CHE;;;;CHF;;sin_minimo;alta;wikipedia;No hay mínimo nacional. Algunos cantones, como Ginebra, sí tienen uno.
-DNK;;;;DKK;;sin_minimo;alta;eurostat;Se fija por convenios colectivos.
-FIN;;;;EUR;;sin_minimo;alta;eurostat;Se fija por convenios colectivos.
-ISL;;;;ISK;;sin_minimo;alta;eurostat;Se fija por convenios colectivos.
+DNK;;;;DKK;;sin_minimo;alta;oit-nordicos;No lo fija la ley: lo negocian sindicatos y empresas en cada sector, y esos convenios cubren cerca del 84 % de los trabajadores. Por ejemplo, en la industria el piso es de 143,40 coronas la hora, unas 22.991 al mes.
+FIN;;;;EUR;;sin_minimo;alta;oit-nordicos;No lo fija la ley: lo negocian sindicatos y empresas en cada sector, y esos convenios cubren cerca del 90 % de los trabajadores.
+ISL;;;;ISK;;sin_minimo;alta;oit-nordicos;No lo fija la ley: lo negocian sindicatos y empresas en cada sector, y esos convenios cubren cerca del 90 % de los trabajadores.
 ITA;;;;EUR;;sin_minimo;alta;eurostat;Se fija por convenios colectivos.
-NOR;;;;NOK;;sin_minimo;alta;eurostat;Se fija por convenios colectivos y mínimos por sector.
-SWE;;;;SEK;;sin_minimo;alta;eurostat;Se fija por convenios colectivos.
+NOR;;;;NOK;;sin_minimo;alta;oit-nordicos;No lo fija la ley: lo negocian sindicatos y empresas en cada sector, y esos convenios cubren cerca del 67 % de los trabajadores. En algunos sectores el Estado los vuelve obligatorios para todos.
+SWE;;;;SEK;;sin_minimo;alta;oit-nordicos;No lo fija la ley: lo negocian sindicatos y empresas en cada sector, y esos convenios cubren cerca del 89 % de los trabajadores.
 LIE;;;;CHF;;sin_minimo;media;wikipedia;
 SGP;;;;SGD;;sin_minimo;alta;asiaref;Hay pisos salariales solo en algunos oficios.
 BRN;;;;BND;;sin_minimo;media;wikipedia;

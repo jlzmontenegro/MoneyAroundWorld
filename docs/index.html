@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MoneyAroundWorld: tu salario mínimo en el mundo</title>
-<meta name="description" content="Compara el salario mínimo de Colombia con el de cualquier país, cuánto rinde allá, cuánto cuesta vivir o viajar y si piden visa.">
+<meta name="description" content="Compara el salario mínimo de Colombia con el de cualquier país, cuánto rinde allá, cuánto cuesta vivir o viajar desde Bogotá o Cali, si piden visa, qué idioma se habla y qué tan seguro es.">
 <meta property="og:title" content="¿Cuánto vale tu mínimo en el mundo?">
 <meta property="og:description" content="El salario mínimo de Colombia frente a 197 países: sueldos, poder de compra, precios y viajes.">
 <meta name="theme-color" content="#0d2b23">
@@ -52,6 +52,8 @@
         <button type="button" data-v="vuelo" aria-pressed="false">Tiquete</button>
         <button type="button" data-v="banco" aria-pressed="false">Bancos</button>
         <button type="button" data-v="visa" aria-pressed="false">Visa</button>
+        <button type="button" data-v="alerta" aria-pressed="false">Seguridad</button>
+        <button type="button" data-v="idioma" aria-pressed="false">Idioma</button>
       </div>
       <p class="mapa-que" id="mapaQue"></p>
       <div class="mapa" id="mapa">
@@ -69,10 +71,13 @@
   </section>
 
   <section class="ancho bloque" aria-labelledby="t-ranking">
-    <h2 id="t-ranking">Los viajes más baratos desde Bogotá</h2>
+    <h2 id="t-ranking">Los viajes más baratos desde <span id="rkDesde">Bogotá</span></h2>
     <div class="filtros cuatro" id="rkFiltros">
+      <label>Salir de<select data-c="desde"><option value="BOG">Bogotá</option><option value="CLO">Cali</option></select></label>
       <label>Ordenar por<select data-c="por"><option value="total">Viaje total</option><option value="tiq">Solo el tiquete</option><option value="dia">Gasto por día allá</option></select></label>
       <label>Visa<select data-c="visa"><option value="1">Sin visa</option><option value="2">También en línea o al llegar</option><option value="3">Todos los países</option></select></label>
+      <label>Alerta de viaje<select data-c="alerta"><option value="4">Todas</option><option value="1">Solo nivel 1</option><option value="2">Hasta nivel 2</option><option value="3">Hasta nivel 3</option></select></label>
+      <label>Idioma<select data-c="idioma"><option value="3">Cualquiera</option><option value="1">Solo español</option><option value="2">Español o inglés</option></select></label>
       <label>Días<select data-c="dias"><option>4</option><option selected>7</option><option>15</option><option>30</option></select></label>
       <label>Estilo<select data-c="estilo"><option value="eco">Económico</option><option value="mid">Cómodo</option></select></label>
     </div>
@@ -104,6 +109,10 @@
       <div aria-labelledby="t-viajar" role="region">
         <h2 id="t-viajar">Viajar allá</h2>
         <div class="controles">
+          <div class="segmento" id="salida" role="group" aria-label="Ciudad de salida">
+            <button type="button" data-v="BOG" aria-pressed="true">Desde Bogotá</button>
+            <button type="button" data-v="CLO" aria-pressed="false">Desde Cali</button>
+          </div>
           <label for="dias">Días <output id="diasV">7</output></label>
           <input type="range" id="dias" min="2" max="30" value="7">
           <label for="personas">Personas <output id="personasV">1</output></label>
@@ -116,6 +125,10 @@
         <div id="viajar"></div>
         <h3 class="t-visa">Visa para colombianos</h3>
         <div id="visa"></div>
+        <h3 class="t-visa">Idioma</h3>
+        <div id="idioma"></div>
+        <h3 class="t-visa">Seguridad</h3>
+        <div id="seguridad"></div>
       </div>
     </div>
   </section>
@@ -143,6 +156,8 @@
           <th scope="col" class="n"><button type="button" data-o="costo">Costo de vida</button></th>
           <th scope="col" class="n"><button type="button" data-o="vuelo">Tiquete</button></th>
           <th scope="col"><button type="button" data-o="visa">Visa</button></th>
+          <th scope="col"><button type="button" data-o="alerta">Alerta</button></th>
+          <th scope="col" class="sola">Idioma oficial</th>
           <th scope="col">Fuentes</th>
         </tr></thead>
         <tbody></tbody>
