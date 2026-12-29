@@ -1,0 +1,119 @@
+iso3;tipos;lugar;medio;ida_y_vuelta;entrada;moneda;nota;fuente
+MEX;h;Teotihuacán;bus;6.28;11;USD;;https://gotripzi.com/destinations/mexico-city-mx/cost
+MEX;pn;Cancún y la Riviera Maya;avión;508000;;COP;;https://www.momondo.com.co/vuelos/ciudad-de-mexico/cancun
+MEX;h;Taxco;bus;30;0;USD;;https://gotripzi.com/destinations/mexico-city-mx/cost
+GTM;h;Antigua;van compartida;36;;USD;;https://livinginguatemala.com/transport/guatemala-airport-to-lake-atitlan/
+GTM;n;Lago de Atitlán;van compartida;64;;USD;;https://livinginguatemala.com/transport/guatemala-airport-to-lake-atitlan/
+SLV;p;El Tunco;bus;4;;USD;;https://www.indietraveller.co/el-tunco-travel-guide/
+NIC;p;San Juan del Sur;van compartida;72;;USD;;https://www.bookaway.com/routes/nicaragua/managua-to-san-juan-del-sur
+CRI;pn;Manuel Antonio;van compartida;48400;;CRC;La entrada al parque nacional no está sumada.;https://www.geckoroutes.com/es/costa-rica/san-jose-a-manuel-antonio/
+PAN;p;Isla Taboga;ferry;21;0;USD;;https://gotripzi.com/destinations/panama-city-pa/cost
+PAN;p;San Blas;carro y lancha;109;20;USD;;https://gotripzi.com/destinations/panama-city-pa/cost
+PAN;pn;Bocas del Toro;avión;876000;;COP;;https://www.momondo.com.co/vuelos/ciudad-de-panama/bocas-del-toro
+DOM;p;Punta Cana;bus;16;;USD;;https://www.puntacanaadventures.com/en-ca/santo-domingo-to-punta-cana-guide/
+CUB;p;Varadero;bus;30;0;USD;;https://gotripzi.com/destinations/havana-cu/cost
+CUB;n;Viñales;bus;32;9.89;USD;;https://gotripzi.com/destinations/havana-cu/cost
+JAM;pn;Ocho Ríos;bus;6372;;JMD;Es la tarifa de octubre de 2025 más el alza de 8 % de diciembre de 2026. Las cascadas de Dunn cobran entrada aparte.;https://www.jamaicaobserver.com/2025/10/12/see-opportunity-not-threat/
+TTO;pn;Tobago;ferry;150;;TTD;;https://www.ttitferry.com/fares/adults-and-children/
+GUY;n;Cataratas de Kaieteur;tour de un día en avioneta;340;;USD;;https://traveltheguianas.wetravel.com/trips/kaieteur-falls-day-tour-travel-the-guianas-dmc-for-the-guianas-suriname-guyana-french-guina-south-america-00745634
+ECU;n;Mindo;bus;11;4.53;USD;;https://gotripzi.com/destinations/quito-ec/cost
+ECU;n;Cotopaxi;bus;14;0;USD;;https://gotripzi.com/destinations/quito-ec/cost
+ECU;h;Otavalo;bus;7.24;0;USD;;https://gotripzi.com/destinations/quito-ec/cost
+ECU;p;Manta;avión;124;;USD;Manabí, donde queda, está en estado de excepción desde el 15 de diciembre de 2026.;https://www.momondo.com/flights/quito/manta
+PER;hn;Cusco;avión;348000;;COP;No incluye el tren ni la entrada a Machu Picchu.;https://www.momondo.com.co/vuelos/lima/cuzco
+PER;p;Máncora;bus;200;;PEN;Es la tarifa más baja, y el viaje dura casi un día.;https://www.redbus.pe/pasajes-de-bus/lima-a-mancora
+PER;h;Caral;bus;22;2.96;USD;;https://gotripzi.com/destinations/lima-pe/cost
+BOL;nh;Samaipata;trufi;100;50;BOB;;https://bushop.com/bolivia/guides/samaipata-bolivia-the-ruins-the-town-and-why-it-s-worth-visiting/
+URY;p;Punta del Este;bus;1010;;UYU;;https://www.nomadotravel.app/en/guides/punta-del-este-day-trip-from-montevideo
+CHL;n;Desierto de Atacama;avión;363000;;COP;Llegas a Calama, a hora y media de San Pedro.;https://www.momondo.com.co/vuelos/santiago-de-chile/calama
+CHL;h;Isla de Pascua;avión;509;;USD;;https://www.momondo.com/flights/santiago/easter-island
+ARG;n;Cataratas del Iguazú;avión;449000;;COP;La entrada al parque no está sumada.;https://www.momondo.com.co/vuelos/buenos-aires/puerto-iguazu
+ARG;n;Bariloche;avión;536000;;COP;;https://www.momondo.com.co/vuelos/buenos-aires/san-carlos-de-bariloche
+ARG;h;Colonia, en Uruguay;ferry;48;0;USD;;https://gotripzi.com/destinations/buenos-aires-ar/cost
+BRA;ph;Río de Janeiro;avión;439000;;COP;;https://www.momondo.com.co/vuelos/sao-paulo/rio-de-janeiro
+BRA;n;Cataratas del Iguazú;avión;631000;;COP;La entrada al parque no está sumada.;https://www.momondo.com.co/vuelos/sao-paulo/foz-do-iguacu
+CAN;n;Cataratas del Niágara;tren y bus;22;;CAD;Es un pase de fin de semana.;https://www.gotransit.com/en/partners-and-promotions/go-train-to-niagara-on-weekends
+CAN;n;Calgary, para las Rocosas;avión;267;;USD;Falta el transporte hasta Banff.;https://www.momondo.com/flights/toronto/calgary
+USA;n;Los Everglades;tour con transporte;53.27;;USD;Es el precio más bajo, sin impuestos.;https://aaa.com/tripcanvas/thing-to-do/everglades-airboat-adventure-with-transport-from-miami-5221EVERGLADES
+USA;c;Nueva York;avión;1003000;;COP;;https://www.momondo.com.co/vuelos/miami/nueva-york
+AUS;n;Montañas Azules;tren;12;35;USD;;https://gotripzi.com/destinations/sydney-au/cost
+AUS;n;Cairns, para la Gran Barrera de Coral;avión;245;;USD;Falta el paseo en barco al arrecife.;https://www.momondo.com/flights/sydney/cairns
+NZL;n;Cuevas de Waitomo;bus;98;36;USD;;https://gotripzi.com/destinations/auckland-nz/cost
+NZL;n;Hobbiton;bus;82;70;USD;;https://gotripzi.com/destinations/auckland-nz/cost
+BEL;h;Brujas;tren;34;16;USD;;https://gotripzi.com/destinations/brussels-be/cost
+BEL;h;Gante;tren;22;13;USD;;https://gotripzi.com/destinations/brussels-be/cost
+CZE;h;Kutná Hora;tren;11;14;USD;;https://gotripzi.com/destinations/prague-cz/cost
+CZE;h;Český Krumlov;bus;20;12;USD;;https://gotripzi.com/destinations/prague-cz/cost
+DEU;h;Potsdam;tren;14;24;USD;;https://gotripzi.com/destinations/berlin-de/cost
+DEU;n;Múnich, para los Alpes;avión;241;;USD;Falta el tren de Múnich a las montañas.;https://www.momondo.com/flights/berlin/munich
+IRL;n;Glendalough;bus;24;0;USD;;https://gotripzi.com/destinations/dublin-ie/cost
+IRL;n;Acantilados de Howth;tren;5;0;USD;;https://gotripzi.com/destinations/dublin-ie/cost
+GRC;ph;Creta;avión;129;;USD;;https://www.momondo.com/flights/athens/heraklion
+GRC;p;Miconos;avión;164;;USD;;https://www.momondo.com/flights/athens/mykonos
+GRC;h;Delfos;bus;32;21;USD;;https://gotripzi.com/destinations/athens-gr/cost
+ESP;h;Toledo;tren;30;13;USD;;https://gotripzi.com/destinations/madrid-es/cost
+ESP;p;Málaga y la Costa del Sol;avión;469000;;COP;;https://www.momondo.com.co/vuelos/madrid/malaga
+ESP;h;Segovia;tren;31;11;USD;;https://gotripzi.com/destinations/madrid-es/cost
+FRA;p;Niza y la Costa Azul;avión;615000;;COP;;https://www.momondo.com.co/vuelos/paris/niza
+FRA;h;Versalles;tren;8.77;27;USD;;https://gotripzi.com/destinations/paris-fr/cost
+HRV;n;Lagos de Plitvice;bus;44.32;;USD;Es la tarifa más baja. La entrada al parque cambia con la temporada y no está sumada.;https://www.flixbus.com/bus-routes/bus-zagreb-plitvice-lakes-plitvicka-jezera
+HRV;ph;Split;avión;158;;USD;;https://www.momondo.com/flights/zagreb/split
+LVA;p;Jūrmala;tren;4.49;0;USD;;https://gotripzi.com/destinations/riga-lv/cost
+LVA;h;Sigulda;tren;5;6.42;USD;;https://gotripzi.com/destinations/riga-lv/cost
+LUX;n;Mullerthal;bus;0;0;USD;El transporte público es gratis.;https://gotripzi.com/destinations/luxembourg-city-lu/cost
+LUX;h;Castillo de Vianden;bus;0;11;USD;El transporte público es gratis.;https://gotripzi.com/destinations/luxembourg-city-lu/cost
+HUN;pn;Siófok, en el lago Balaton;bus;26.96;;USD;Es la tarifa más baja.;https://www.flixbus.com/bus-routes/bus-budapest-siofok
+HUN;nh;Visegrád;tren;14;7.08;USD;;https://gotripzi.com/destinations/budapest-hu/cost
+HUN;h;Szentendre;tren;6.23;4.25;USD;;https://gotripzi.com/destinations/budapest-hu/cost
+MLT;ph;Isla de Gozo;ferry;11;;EUR;Es la tarifa para visitantes desde el 1 de enero de 2027. No incluye el bus hasta el puerto.;https://www.rustourismnews.com/2026/10/27/malta-more-than-doubles-gozo-ferry-fares-and-introduces-comino-entry-fee/
+NLD;h;Zaanse Schans;tren;8.99;32;USD;;https://gotripzi.com/destinations/amsterdam-nl/cost
+NLD;n;Jardines de Keukenhof;bus con entrada;38.5;;EUR;Solo abre en primavera. Es la tarifa de 2026.;https://holland-explorer.com/combiticket-keukenhof/
+POL;h;Cracovia;bus;17.96;;USD;Es la tarifa más baja.;https://www.flixbus.com/bus-routes/bus-warsaw-krakow
+POL;n;Zakopane y los montes Tatras;bus;37.96;;USD;Es la tarifa más baja.;https://www.flixbus.com/bus-routes/bus-warsaw-zakopane
+PRT;p;Cascais;tren;5.14;0;USD;;https://gotripzi.com/destinations/lisbon-pt/cost
+PRT;h;Sintra;tren;5.14;34;USD;;https://gotripzi.com/destinations/lisbon-pt/cost
+PRT;p;Lagos, en el Algarve;bus;17.96;;USD;Es la tarifa más baja.;https://www.flixbus.com/bus-routes/bus-lisbon-lagos
+SRB;h;Novi Sad;tren;12;0;USD;;https://gotripzi.com/destinations/belgrade-rs/cost
+TUR;p;Antalya;avión;103;;USD;;https://www.momondo.com/flights/istanbul/antalya
+TUR;nh;Capadocia;avión;151;;USD;;https://www.momondo.com/flights/istanbul/nevsehir
+TUR;h;Bursa;ferry;25;7.25;USD;;https://gotripzi.com/destinations/istanbul-tr/cost
+GBR;h;Bath;tren;31;33;USD;;https://gotripzi.com/destinations/london-uk/cost
+GBR;nh;Edimburgo, para las Tierras Altas;avión;103;;USD;;https://www.momondo.com/flights/london/edinburgh
+GEO;n;Kazbegi;marshrutka;30;;GEL;La fuente no dice de cuándo es el precio.;https://awaywiththesteiners.com/tbilisi-to-kazbegi
+JPN;n;Monte Fuji (Kawaguchiko);bus;4400;;JPY;;https://hiddenjapan-gems.com/shinjuku-kawaguchiko-bus/
+JPN;h;Osaka, para ir a Kioto;avión;119;;USD;Falta el tren corto de Osaka a Kioto.;https://www.momondo.com/flights/tokyo/osaka
+KOR;ph;Busan;avión;89;;USD;;https://www.momondo.com/flights/seoul/busan
+KOR;n;Sokcho, para el parque Seoraksan;bus;37600;;KRW;;https://mileasia.com/korea/seoul-to-sokcho/
+HKG;pn;Isla Lamma;ferry;6.03;0;USD;;https://gotripzi.com/destinations/hong-kong-hk/cost
+HKG;c;Macao;ferry;41;0;USD;;https://gotripzi.com/destinations/hong-kong-hk/cost
+CHN;h;Suzhou;tren;5.22;10;USD;;https://gotripzi.com/destinations/shanghai-cn/cost
+CHN;n;Hangzhou y el Lago del Oeste;tren;20;7.82;USD;;https://gotripzi.com/destinations/shanghai-cn/cost
+PHL;pn;Palawan;avión;86;;USD;;https://www.momondo.com/flights/manila/puerto-princesa
+VNM;p;Phu Quoc;avión;82;;USD;;https://www.momondo.com/flights/ho-chi-minh-city/phu-quoc
+VNM;nh;Hanói, para la bahía de Ha Long;avión;120;;USD;Falta el paseo por la bahía.;https://www.momondo.com/flights/ho-chi-minh-city/hanoi
+THA;h;Ayutthaya;tren;1.14;6.31;USD;;https://gotripzi.com/destinations/bangkok-th/cost
+THA;p;Krabi;avión;97;;USD;;https://www.momondo.com/flights/bangkok/krabi
+IND;h;Agra y el Taj Mahal;tren;22;13;USD;;https://gotripzi.com/destinations/delhi-in/cost
+IND;p;Goa;avión;162;;USD;;https://www.momondo.com/flights/new-delhi/goa
+MDV;pn;Maafushi;lancha rápida;45;0;USD;;https://gotripzi.com/destinations/maldives-mv/cost
+ISR;nh;Mar Muerto y Masada;tour de un día;90;;USD;Es el precio más bajo.;https://aaa.com/tripcanvas/thing-to-do/day-tour-to-masada-and-the-dead-sea-from-tel-aviv-88630P5
+QAT;n;Manglares de Al Thakira;taxi;62;50;USD;;https://gotripzi.com/destinations/doha-qa/cost
+EGY;p;Hurghada;avión;168;;USD;;https://www.momondo.com/flights/cairo/hurghada
+EGY;h;Saqqara y Menfis;carro;23;8.7;USD;;https://gotripzi.com/destinations/cairo-eg/cost
+EGY;h;Alejandría;tren;9.67;5.8;USD;;https://gotripzi.com/destinations/cairo-eg/cost
+ZAF;pn;Ciudad del Cabo;avión;192;;USD;;https://www.momondo.com/flights/johannesburg/cape-town
+KEN;p;Mombasa;avión;134;;USD;;https://www.momondo.com/flights/nairobi/mombasa
+KEN;n;Lago Naivasha;carro;70;28;USD;;https://gotripzi.com/destinations/nairobi-ke/cost
+AUT;nh;Hallstatt;tren y ferry;47.8;;EUR;Es la tarifa del tren si compras con tiempo. El mismo día cuesta mucho más.;https://seat61.com/international-trains/other-cities/trains-from-Hallstatt.htm
+CHE;n;Monte Rigi;tour en bus;150;;CHF;La tarifa es de adulto.;https://www.zuerich.com/en/tours-excursions/day-trip-to-mt-rigi
+DNK;h;Castillo de Kronborg;tren;17;22;USD;;https://gotripzi.com/destinations/copenhagen-dk/cost
+DNK;h;Roskilde;tren;15;23;USD;;https://gotripzi.com/destinations/copenhagen-dk/cost
+FIN;n;Rovaniemi, en Laponia;avión;212;;USD;;https://www.momondo.com/flights/helsinki/rovaniemi
+FIN;h;Porvoo;bus;19;0;USD;;https://gotripzi.com/destinations/helsinki-fi/cost
+ITA;p;Cerdeña;avión;171;;USD;;https://www.momondo.com/flights/rome/olbia
+ITA;h;Nápoles, para ir a Pompeya;bus;16.96;;USD;Es la tarifa más baja. Falta el tren corto y la entrada a Pompeya.;https://www.flixbus.com/bus-routes/bus-rome-naples
+NOR;n;Bergen y los fiordos;avión;166;;USD;Falta el paseo por los fiordos.;https://www.momondo.com/flights/oslo/bergen
+SWE;n;Kiruna, en Laponia;avión;243;;USD;;https://www.momondo.com/flights/stockholm/kiruna
+SWE;h;Uppsala;bus;20.96;;USD;Es la tarifa más baja.;https://www.flixbus.com/bus-routes/bus-stockholm-uppsala
+ARE;n;Safari por el desierto;tour con transporte;130;;AED;Es el precio más bajo.;https://thedesertsafari.com/?p=2842
+ARE;c;Abu Dabi;bus;6.81;16;USD;;https://gotripzi.com/destinations/dubai-ae/cost

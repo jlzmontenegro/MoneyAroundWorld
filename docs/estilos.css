@@ -211,7 +211,11 @@ tr.sel td{background:color-mix(in srgb,var(--col) 22%,var(--fondo))}
 .puestos p{color:var(--tinta2);font-size:.88rem;margin-top:5px}
 .tira{display:flex;gap:2px;margin-top:3px}
 .tira i{display:block;height:12px;min-width:3px}.tira i:last-child{border-radius:0 4px 4px 0}
-.k-tiq{background:#257de0}.k-alla{background:#00b894}.k-visa{background:#f47230}
+.k-tiq{background:#257de0}.k-alla{background:#00b894}.k-mas{background:#8a4fd3}.k-visa{background:#f47230}
+.escapadas{list-style:none;padding:0;margin:8px 0 18px}
+.escapadas li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--linea)}
+.escapadas .casilla{align-items:flex-start;flex:1;min-width:0}.escapadas input{flex:none;margin-top:3px}
+.escapadas small{display:block;font-weight:400;color:var(--tinta2)}.escapadas .fuente{flex:none}
 .alerta{white-space:nowrap}.alerta i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;box-shadow:0 0 0 1px var(--linea)}
 .chevere p{color:var(--tinta);font-size:.95rem}.chevere p+p{margin-top:8px}
 .foto{margin:4px 0 12px}.foto img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:12px;background:var(--franja)}

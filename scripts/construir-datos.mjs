@@ -170,7 +170,7 @@ const obs = {};
 const anotar = (iso, k, v) => { if (v !== '' && v != null && !Number.isNaN(+v)) (obs[iso] ??= {})[k] = +v; };
 const pub = csv('precios.csv'), pres = csv('presupuesto.csv');
 for (const r of pub) for (const k of ['cafe', 'almuerzo', 'cena', 'cerveza']) anotar(r.iso3, k, r[k]);
-for (const r of pres) for (const k of ['camaeco', 'camamid', 'comeco', 'commid']) anotar(r.iso3, k, r[k]);
+for (const r of pres) for (const k of ['camaeco', 'camamid', 'comeco', 'commid', 'paseoeco', 'paseomid']) anotar(r.iso3, k, r[k]);
 for (const p of paises) if (p.pasaje) anotar(p.id, 'pasaje', p.pasaje.usd);
 for (const k of Object.keys(bogota)) if (!['desayuno', 'servicios', 'mercado'].includes(k)) anotar('COL', k, bogota[k]);
 const rentas = Object.fromEntries(csv('arriendos.csv').map((r) => [r.iso3, r]));
@@ -188,10 +188,16 @@ const mejores = (max, mm) => {
   return c.flatMap((x, i) => (buen[i] || (x <= tope + 0.4 && buen[(i + 11) % 12] && buen[(i + 1) % 12]) ? [i + 1] : []));
 };
 const atractivos = Object.fromEntries(csv('atractivos.csv').map((a) => [a.iso3, a]));
+// Llegar a otro sitio del país: ida y vuelta por persona, y la entrada si la fuente la publica.
+const traslados = {};
+for (const t of csv('traslados.csv')) {
+  if (!tasa[t.moneda]) { aviso.push(`${t.iso3}: traslado sin tasa para ${t.moneda}`); continue; }
+  (traslados[t.iso3] ??= []).push({ t: t.tipos, lugar: t.lugar, medio: t.medio, usd: +(+t.ida_y_vuelta / tasa[t.moneda]).toFixed(2), entrada: +(+t.entrada / tasa[t.moneda]).toFixed(2), ...(t.nota && { nota: t.nota }), fuente: t.fuente });
+}
 const idiomas = Object.fromEntries(csv('idiomas.csv').map((i) => [i.iso3, i]));
 const bancos = Object.fromEntries(csv('bancos.csv').map((b) => [b.iso3, b]));
 const recta = {};
-for (const k of ['cafe', 'almuerzo', 'cena', 'cerveza', 'pasaje', 'camaeco', 'camamid', 'comeco', 'commid', 'arriendo']) {
+for (const k of ['cafe', 'almuerzo', 'cena', 'cerveza', 'pasaje', 'camaeco', 'camamid', 'comeco', 'commid', 'paseoeco', 'paseomid', 'arriendo']) {
   const idx = { pasaje: 'hogar', arriendo: 'vivienda' }[k] || 'restaurantes';
   const pts = paises.filter((p) => p.rel && obs[p.id]?.[k]).map((p) => [Math.log(p.rel[idx]), Math.log(obs[p.id][k])]);
   const n = pts.length, mx = pts.reduce((s, a) => s + a[0], 0) / n, my = pts.reduce((s, a) => s + a[1], 0) / n;
@@ -223,6 +229,7 @@ for (const p of paises) {
   if (v?.monto && !tasa[v.moneda]) aviso.push(`${p.id}: visa sin tasa para ${v.moneda}`);
   const at = atractivos[p.id];
   if (at) p.atractivo = { ciudad: at.ciudad, pais: at.pais, guiaCiudad: at.guia_ciudad, guiaPais: at.guia_pais, aqui: at.aqui, resto: at.resto };
+  if (traslados[p.id]) p.traslados = traslados[p.id];
   const i = idiomas[p.id];
   if (i) p.idioma = { oficiales: i.oficiales.split('|'), nivel: +i.nivel || null, es: +i.espanol, en: +i.ingles, ef: +i.ef || null };
   const g = seguridad[p.id];
@@ -246,6 +253,7 @@ console.log('Error típico de lo estimado:', Object.entries(recta).map(([k, r]) 
 const salida = {
   actualizado: new Date(fx.time_last_update_unix * 1000).toISOString().slice(0, 10),
   cop: tasa.COP, colombia: { 2026: 1750905, 2027: 1927746, auxilio2026: 249095, auxilio2027: 294254 },
+  seguro: { dia: Math.round(181637 / 7), url: 'https://www.larepublica.co/finanzas/desde-160-000-hasta-470-000-llegan-a-costar-las-polizas-para-proteger-a-los-viajeros-4361820' },
   bogota: csv('bogota.csv').map((b) => ({ ...b, precio: +b.precio })),
   error: { ...Object.fromEntries(Object.entries(recta).map(([k, r]) => [k, +r.error.toFixed(2)])), vuelo: +errorVuelo.toFixed(2), cali: +errorCali.toFixed(2) },
   fuentes: Object.fromEntries(csv('fuentes.csv').map((f) => [f.clave, { nombre: f.nombre, url: f.url }])), paises,

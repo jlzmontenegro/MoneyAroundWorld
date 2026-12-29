@@ -30,6 +30,8 @@ Ayuda a escoger a dónde viajar desde Colombia: ordena los destinos por costo to
 - `docs/fotos/` son fotos de Wikimedia Commons, recortadas y reducidas. Autor y licencia de cada una, en `fuentes/fotos.csv`.
 - `fuentes/vuelos-mes.csv` tiene el precio promedio de cada mes que publica Momondo, sin limpiar. `scripts/construir-datos.mjs` descarta los meses que se disparan o se hunden solos.
 - En `fuentes/atractivos.csv`, `aqui` y `resto` dicen qué tipo de viaje hay en la ciudad de llegada y en el resto del país: p playa, c ciudad, n naturaleza, h historia.
+- `fuentes/traslados.csv` tiene el precio de ida y vuelta para llegar a otros sitios de cada país, por persona. `tipos` usa las mismas letras, y la primera fila que sirva es la que se suma al escoger un tipo de viaje. La entrada vacía quiere decir que no está incluida.
+- `paseoeco` y `paseomid`, en `fuentes/presupuesto.csv`, son los dólares por día en entradas y tours (GoTripzi). Lo que falta se estima. El seguro es una tarifa única y está en `scripts/construir-datos.mjs`.
 - El puntaje de viaje se calcula en `docs/app.js` (función `puntaje`). Las escalas de cada criterio son una decisión propia y están explicadas en la página.
 - `fuentes/atractivos.csv` dice qué hay de interesante en los países del ranking, revisado contra Wikivoyage.
 - En `fuentes/visas.csv`, `monto` y `moneda` son lo que se suma al viaje.
