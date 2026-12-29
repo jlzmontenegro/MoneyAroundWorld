@@ -67,6 +67,7 @@ const CIUDAD = {
   KAZ: ['Almaty', 43.35, 77.04], NGA: ['Lagos', 6.58, 3.32], TZA: ['Dar es-Salam', -6.88, 39.2], ISR: ['Tel Aviv', 32.01, 34.89],
   MMR: ['Rangún', 16.91, 96.13], TWN: ['Taipéi', 25.08, 121.23], HKG: ['Hong Kong', 22.31, 113.91], MAC: ['Macao', 22.15, 113.59],
   PSE: ['Amán', 31.72, 35.99], ECU: ['Quito', -0.13, -78.36], BOL: ['Santa Cruz', -17.64, -63.14], BEN: ['Cotonú', 6.36, 2.38],
+  HND: ['San Pedro Sula', 15.45, -87.92], IDN: ['Bali', -8.75, 115.17], MCO: ['Niza', 43.66, 7.22],
   CIV: ['Abiyán', 5.26, -3.93], NRU: ['Yaren', -0.55, 166.92], TUV: ['Funafuti', -8.52, 179.2], YEM: ['Adén', 12.83, 45.03],
 };
 // Capitales que el Banco Mundial da en inglés.
@@ -81,15 +82,14 @@ const km = (a, b, c, d) => {
   return 12742 * Math.asin(Math.sqrt(x));
 };
 const BOG = [4.7, -74.15];
-const rutas = csv('vuelos.csv').map((v) => ({ ...v, km: km(...BOG, +v.lat, +v.lon), min: +v.min, max: +v.max }));
+const rutas = Object.fromEntries(csv('vuelos.csv').map((v) => [v.iso3, { min: +v.min, max: +v.max, fuente: v.fuente, tipo: v.tipo, fecha: v.fecha }]));
 // Recta en escala log-log: el precio crece con la distancia, pero cada vez menos.
-const ajuste = (campo) => {
+const ajuste = (rutas, campo) => {
   const X = rutas.map((v) => Math.log(v.km)), Y = rutas.map((v) => Math.log(v[campo]));
   const mx = X.reduce((a, b) => a + b) / X.length, my = Y.reduce((a, b) => a + b) / Y.length;
   const m = X.reduce((s, x, i) => s + (x - mx) * (Y[i] - my), 0) / X.reduce((s, x) => s + (x - mx) ** 2, 0);
   return (d) => Math.exp(my + m * (Math.log(d) - mx));
 };
-const vMin = ajuste('min'), vMax = ajuste('max');
 const redondo = (v, n = 50000) => Math.round(v / n) * n;
 
 // Nivel de precios de hoy frente a EE. UU.: factor PPA del FMI a fin de 2026 / tasa de cambio de hoy.
@@ -114,13 +114,11 @@ const paises = csv('salarios.csv').map((s) => {
   }
   const mensual = s.monto ? +s.monto * +s.por_mes : null;
   const dist = s.iso3 === 'COL' ? 0 : km(...BOG, lat, lon);
-  const real = rutas.find((r) => r.destino === ciudad);
   const p = {
     id: s.iso3, iso2: c[0], num: c[2], nombre: NOMBRE[s.iso3] || nombres.of(c[0]), region: REGION_FIJA[s.iso3] || REGION[w?.region.id],
     moneda: s.moneda, monto: s.monto ? +s.monto : null, unidad: s.unidad || null, mensual, usd: mensual ? mensual / tasa[s.moneda] : null, tasa: tasa[s.moneda] || null,
     desde: s.desde, tipo: s.tipo, confianza: s.confianza, fuente: s.fuente, nota: s.nota, precios, ciudad, lat, lon, km: Math.round(dist),
   };
-  if (dist) p.vuelo = real ? { min: real.min, max: real.max, fuente: real.fuente } : { min: redondo(Math.max(700000, vMin(dist))), max: redondo(Math.max(1200000, vMax(dist))) };
   const b = bus[s.iso3];
   if (b) p.pasaje = { usd: +b.monto / tasa[b.moneda], ciudad: b.ciudad, local: +b.monto, moneda: b.moneda, fuente: b.fuente };
   const iso = bm[s.iso3] || (tasa.EUR && s.moneda === 'EUR' && { local: bm.EUZ?.local, zona: true });
@@ -128,6 +126,15 @@ const paises = csv('salarios.csv').map((s) => {
   return p;
 });
 const col = paises.find((p) => p.id === 'COL');
+// Tiquetes: rango publicado donde lo hay; el resto, por distancia. El error se mide dejando por fuera cada ruta.
+const conRuta = paises.filter((p) => rutas[p.id]).map((p) => ({ id: p.id, km: p.km, ...rutas[p.id] }));
+for (const id in rutas) if (!conRuta.some((r) => r.id === id)) aviso.push(`${id}: tiquete sin país`);
+const porKm = (L) => { const a = ajuste(L, 'min'), b = ajuste(L, 'max'); return (d) => ({ min: redondo(a(d)), max: redondo(b(d)) }); };
+const estimar = porKm(conRuta);
+for (const p of paises) if (p.km) p.vuelo = rutas[p.id] || estimar(p.km);
+const errVuelo = conRuta.map((r) => { const e = porKm(conRuta.filter((x) => x !== r))(r.km); return Math.abs(Math.log((e.min + e.max) / (r.min + r.max))); }).sort((a, b) => a - b);
+const errorVuelo = Math.exp(errVuelo[errVuelo.length >> 1]) - 1;
+console.log(`Tiquetes: ${conRuta.length} publicados, error típico por distancia ±${Math.round(errorVuelo * 100)}%`);
 for (const p of paises) if (p.precios) for (const k in p.precios) p.precios[k] = +(p.precios[k] / 1).toFixed(4);
 const relCol = { ...col.precios };
 for (const p of paises) if (p.precios) p.rel = Object.fromEntries(Object.entries(p.precios).map(([k, v]) => [k, +(v / relCol[k]).toFixed(4)]));
@@ -187,8 +194,7 @@ const salida = {
   actualizado: new Date(fx.time_last_update_unix * 1000).toISOString().slice(0, 10),
   cop: tasa.COP, colombia: { 2026: 1750905, 2027: 1927746, auxilio2026: 249095, auxilio2027: 294254 },
   bogota: csv('bogota.csv').map((b) => ({ ...b, precio: +b.precio })),
-  rutas: rutas.map(({ destino, km, min, max }) => ({ destino, km: Math.round(km), min, max })),
-  error: Object.fromEntries(Object.entries(recta).map(([k, r]) => [k, +r.error.toFixed(2)])),
+  error: { ...Object.fromEntries(Object.entries(recta).map(([k, r]) => [k, +r.error.toFixed(2)])), vuelo: +errorVuelo.toFixed(2) },
   fuentes: Object.fromEntries(csv('fuentes.csv').map((f) => [f.clave, { nombre: f.nombre, url: f.url }])), paises,
 };
 fs.mkdirSync(path.join(RAIZ, 'docs/datos'), { recursive: true });

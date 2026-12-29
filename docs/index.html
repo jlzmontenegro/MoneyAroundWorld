@@ -68,6 +68,17 @@
     <article class="ficha" id="ficha" aria-live="polite"></article>
   </section>
 
+  <section class="ancho bloque" aria-labelledby="t-ranking">
+    <h2 id="t-ranking">Los viajes más baratos desde Bogotá</h2>
+    <div class="filtros cuatro" id="rkFiltros">
+      <label>Ordenar por<select data-c="por"><option value="total">Viaje total</option><option value="tiq">Solo el tiquete</option><option value="dia">Gasto por día allá</option></select></label>
+      <label>Visa<select data-c="visa"><option value="1">Sin visa</option><option value="2">También en línea o al llegar</option><option value="3">Todos los países</option></select></label>
+      <label>Días<select data-c="dias"><option>4</option><option selected>7</option><option>15</option><option>30</option></select></label>
+      <label>Estilo<select data-c="estilo"><option value="eco">Económico</option><option value="mid">Cómodo</option></select></label>
+    </div>
+    <div id="ranking"></div>
+  </section>
+
   <section class="ancho bloque" aria-labelledby="t-precios">
     <div class="titulo-fila">
       <h2 id="t-precios">Precios del día a día</h2>

@@ -149,6 +149,19 @@ td:first-child,th:first-child{position:sticky;left:0;background:var(--fondo);pad
 td:first-child button{border:0;background:none;padding:4px 0;font-weight:700;text-align:left;text-decoration:underline;text-decoration-color:var(--linea);text-underline-offset:4px}
 td small{color:var(--tinta2);display:block}
 tr.sel td{background:color-mix(in srgb,var(--col) 22%,var(--fondo))}
+.filtros label{font-weight:600;font-size:.9rem;min-width:0}
+.filtros label select{margin-top:4px;font-weight:400;font-size:1rem}
+#ranking .lectura{margin-top:4px}
+.puestos{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:0 44px}
+.puestos li{display:grid;grid-template-columns:2.1rem minmax(0,1fr);border-top:1px solid var(--linea);padding:12px 0}
+.puesto{font-family:var(--titulo);font-weight:800;font-size:1.3rem;line-height:1.35;font-variant-numeric:tabular-nums}
+.puestos header{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.puestos header button{border:0;background:none;padding:4px 0;font-weight:700;font-size:1.05rem;text-align:left;text-decoration:underline;text-decoration-color:var(--linea);text-underline-offset:4px}
+.puestos header span{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.puestos p{color:var(--tinta2);font-size:.88rem;margin-top:5px}
+.tira{display:flex;gap:2px;margin-top:3px}
+.tira i{display:block;height:12px;min-width:3px}.tira i:last-child{border-radius:0 4px 4px 0}
+.k-tiq{background:#257de0}.k-alla{background:#00b894}
 .ver-mas{margin-top:16px;border:1px solid var(--tinta);background:none;border-radius:10px;min-height:46px;padding:0 18px;font-weight:700}
 
 .metodo #metodo{display:grid;gap:18px;margin-top:14px;max-width:72ch}
@@ -182,6 +195,8 @@ th:last-child{font-size:.88rem;padding:0 8px}
   .mapa{margin-inline:0}.zoom{left:0}.mapa-que{min-height:1.5em}
   .pestanas{justify-content:start;gap:22px}
   .filtros{grid-template-columns:280px 260px}
+  .filtros.cuatro{grid-template-columns:repeat(4,1fr)}
+  .puestos{grid-template-columns:1fr 1fr}
   .ficha{padding:26px}
 }
 @media (min-width:980px){

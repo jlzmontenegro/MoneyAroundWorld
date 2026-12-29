@@ -22,7 +22,7 @@ Compara el salario mínimo de Colombia con el de otros 197 países y territorios
 - Los salarios vienen de Eurostat, la OIT, normas nacionales y prensa. La columna `confianza` marca los dudosos.
 - Lo que rinde un sueldo se calcula con el Programa de Comparación Internacional 2021 del Banco Mundial, actualizado con los factores PPA del FMI.
 - Los precios con ≈ son estimados. Fuera de Colombia, servicios, mercado y desayuno siempre lo son. `fuentes/arriendos.csv` tiene el arriendo publicado de 78 ciudades; los demás se estiman.
-- Solo once rutas de tiquetes tienen rango publicado. Las demás se estiman por distancia.
+- `fuentes/vuelos.csv` tiene el tiquete publicado de 73 países (Momondo y Copa, diciembre de 2026). Los demás se estiman por distancia. El ranking de viajes solo usa los publicados.
 - `fuentes/bancos.csv` cubre 159 países. Los requisitos bancarios cambian: confirma siempre con el banco.
 - `fuentes/visas.csv` viene de Wikipedia y Passport Index. La columna `confirma` marca dónde no coinciden.
 - La tasa oficial engaña en países con mercado paralelo, como Cuba, Irán o Myanmar.
