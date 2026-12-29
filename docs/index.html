@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MoneyAroundWorld: tu salario mínimo en el mundo</title>
+<meta name="description" content="Compara el salario mínimo de Colombia con el de cualquier país, cuánto rinde allá y cuánto cuesta vivir o viajar.">
+<meta property="og:title" content="¿Cuánto vale tu mínimo en el mundo?">
+<meta property="og:description" content="El salario mínimo de Colombia frente a 197 países: sueldos, poder de compra, precios y viajes.">
+<meta name="theme-color" content="#0d2b23">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%230d2b23'/><circle cx='16' cy='16' r='8' fill='%23ffcb2e'/></svg>">
+<link rel="preload" href="vendor/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<header class="portada">
+  <div class="ancho">
+    <p class="marca">MoneyAroundWorld</p>
+    <h1>¿Cuánto vale tu mínimo en el mundo?</h1>
+    <p class="entrada">El salario mínimo de Colombia frente al de cualquier país: cuánto es, cuánto rinde allá y cuánto cuesta vivir o viajar.</p>
+    <div class="base" role="group" aria-label="Salario de Colombia que se usa como base">
+      <div class="segmento" id="anio">
+        <button type="button" data-v="2026" aria-pressed="true">Mínimo 2026</button>
+        <button type="button" data-v="2027" aria-pressed="false">Mínimo 2027</button>
+      </div>
+      <label class="casilla"><input type="checkbox" id="auxilio"> Sumar auxilio de transporte</label>
+      <p class="base-valor"><b id="baseCop">$1.750.905</b> al mes</p>
+    </div>
+  </div>
+</header>
+
+<div class="barra" id="barra">
+  <div class="ancho barra-fila">
+    <span class="vs-col">Colombia <i>vs.</i></span>
+    <div class="buscador">
+      <label class="oculto" for="pais">País para comparar</label>
+      <input id="pais" type="text" role="combobox" aria-expanded="false" aria-controls="lista" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Escribe un país">
+      <ul id="lista" role="listbox" aria-label="Países" hidden></ul>
+    </div>
+    <button type="button" class="compartir" id="compartir">Compartir</button>
+  </div>
+</div>
+
+<main>
+  <section class="ancho primera" aria-labelledby="t-mapa">
+    <div class="mapa-caja">
+      <h2 id="t-mapa" class="oculto">Mapamundi</h2>
+      <div class="pestanas" role="group" aria-label="Qué muestra el mapa" id="vistas">
+        <button type="button" data-v="salario" aria-pressed="true">Salario</button>
+        <button type="button" data-v="rinde" aria-pressed="false">Lo que rinde</button>
+        <button type="button" data-v="costo" aria-pressed="false">Costo de vida</button>
+        <button type="button" data-v="vuelo" aria-pressed="false">Tiquete</button>
+      </div>
+      <p class="mapa-que" id="mapaQue"></p>
+      <div class="mapa" id="mapa">
+        <svg id="svg" role="img" aria-label="Mapa del mundo. La tabla de más abajo tiene los mismos datos."></svg>
+        <div class="zoom">
+          <button type="button" id="mas" aria-label="Acercar">+</button>
+          <button type="button" id="menos" aria-label="Alejar">−</button>
+          <button type="button" id="todo" aria-label="Ver todo el mapa">⤢</button>
+        </div>
+        <div class="globo" id="globo" hidden></div>
+      </div>
+      <div class="leyenda" id="leyenda"></div>
+    </div>
+    <article class="ficha" id="ficha" aria-live="polite"></article>
+  </section>
+
+  <section class="ancho bloque" aria-labelledby="t-precios">
+    <div class="titulo-fila">
+      <h2 id="t-precios">Precios del día a día</h2>
+      <div class="segmento" id="modoPrecios" role="group" aria-label="Cómo ver los precios">
+        <button type="button" data-v="precio" aria-pressed="true">Precio</button>
+        <button type="button" data-v="cuantos" aria-pressed="false">Cuántos paga un mínimo</button>
+      </div>
+    </div>
+    <div id="precios"></div>
+  </section>
+
+  <section class="franja">
+    <div class="ancho dos">
+      <div aria-labelledby="t-vivir" role="region">
+        <h2 id="t-vivir">Vivir allá</h2>
+        <label for="ingreso">Si en Colombia vives con esta plata al mes</label>
+        <div class="monto"><span>$</span><input id="ingreso" inputmode="numeric" value="1.750.905"></div>
+        <div class="rapidos" id="rapidos">
+          <button type="button" data-n="1">1 mínimo</button><button type="button" data-n="2">2 mínimos</button><button type="button" data-n="4">4 mínimos</button>
+        </div>
+        <div id="vivir"></div>
+      </div>
+      <div aria-labelledby="t-viajar" role="region">
+        <h2 id="t-viajar">Viajar allá</h2>
+        <div class="controles">
+          <label for="dias">Días <output id="diasV">7</output></label>
+          <input type="range" id="dias" min="2" max="30" value="7">
+          <label for="personas">Personas <output id="personasV">1</output></label>
+          <input type="range" id="personas" min="1" max="6" value="1">
+          <div class="segmento" id="estilo" role="group" aria-label="Estilo de viaje">
+            <button type="button" data-v="eco" aria-pressed="true">Económico</button>
+            <button type="button" data-v="mid" aria-pressed="false">Cómodo</button>
+          </div>
+        </div>
+        <div id="viajar"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ancho bloque" aria-labelledby="t-tabla">
+    <h2 id="t-tabla">Todos los países</h2>
+    <div class="filtros">
+      <label class="oculto" for="filtro">Buscar en la tabla</label>
+      <input id="filtro" type="search" placeholder="Buscar país">
+      <label class="oculto" for="region">Región</label>
+      <select id="region"><option value="">Todo el mundo</option></select>
+    </div>
+    <div class="tabla-caja">
+      <table id="tabla">
+        <thead><tr>
+          <th scope="col"><button type="button" data-o="nombre">País</button></th>
+          <th scope="col" class="n"><button type="button" data-o="salario">Salario mínimo</button></th>
+          <th scope="col" class="n"><button type="button" data-o="veces">Mínimos de Colombia</button></th>
+          <th scope="col" class="n"><button type="button" data-o="rinde">Lo que rinde</button></th>
+          <th scope="col" class="n"><button type="button" data-o="costo">Costo de vida</button></th>
+          <th scope="col" class="n"><button type="button" data-o="vuelo">Tiquete</button></th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <button type="button" class="ver-mas" id="verMas"></button>
+  </section>
+
+  <section class="ancho bloque metodo" aria-labelledby="t-metodo">
+    <h2 id="t-metodo">De dónde salen los números</h2>
+    <div id="metodo"></div>
+  </section>
+</main>
+<footer class="ancho pie"><p id="pie"></p></footer>
+<noscript><p class="ancho">Este tablero necesita JavaScript para funcionar.</p></noscript>
+<script src="vendor/d3.min.js" defer></script>
+<script src="vendor/topojson.min.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>

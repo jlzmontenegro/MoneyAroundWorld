@@ -1,0 +1,199 @@
+iso3;monto;unidad;por_mes;moneda;desde;tipo;confianza;fuente;nota
+COL;1750905;mes;1;COP;2026-01;nacional;alta;holland;Sin auxilio de transporte ($249.095). Desde el 1 de enero de 2027 sube a $1.927.746.
+MEX;315.04;día;30.4;MXN;2026-01;nacional;alta;hacecuentas;Zona general. La frontera norte tiene un mínimo más alto.
+GTM;4002.28;mes;1;GTQ;2026-01;sectorial;media;incie;No agrícola, departamento de Guatemala. Se suma una bonificación obligatoria de Q250.
+HND;14917;mes;1;HNL;2026-01;sectorial;media;bloomberg;Promedio nacional: el mínimo cambia por sector y tamaño de empresa.
+SLV;408.80;mes;1;USD;2025-06;sectorial;alta;incie;Industria, comercio y servicios. El agropecuario es menor.
+NIC;9237.86;mes;1;NIO;2026-03;sectorial;media;bloomberg;Promedio entre sectores.
+CRI;373092.30;mes;1;CRC;2026-01;nacional;alta;bloomberg;Ocupación no calificada genérica.
+PAN;492.96;mes;1;USD;2026-01;sectorial;media;incie;Comercio minorista, pequeña empresa, región 1.
+BLZ;5;hora;195;BZD;2023-01;nacional;alta;incie;Jornada de 45 horas semanales.
+DOM;23223;mes;1;DOP;2026-02;sectorial;media;alegra;Mínimo nacional de referencia de la seguridad social. Por empresa va de RD$16.993 a RD$29.988.
+CUB;3210;mes;1;CUP;2026;nacional;baja;wageberg;A la tasa oficial de 24 CUP por dólar. En la calle el dólar vale mucho más, así que el valor real es muy inferior.
+HTI;760;día;26;HTG;2026;sectorial;media;wageberg;Varía por sector.
+JAM;17000;semana;4.3333;JMD;2026-07;nacional;alta;jamaicastar;Semana de 40 horas.
+TTO;20.50;hora;173.33;TTD;2024-01;nacional;media;wageberg;Jornada de 40 horas.
+BRB;428.40;semana;4.3333;BBD;2026-01;nacional;alta;triblock;Semana de 40 horas.
+BHS;260;semana;4.3333;BSD;2023-01;nacional;alta;wageberg;
+GUY;60147;mes;1;GYD;2022-07;nacional;alta;oit;
+SUR;61.25;hora;173.33;SRD;2026;nacional;media;wageberg;Jornada de 40 horas.
+ATG;2392;mes;1;XCD;2026;nacional;media;wageberg;
+DMA;6.75;hora;173.33;XCD;2021;nacional;media;wageberg;
+GRD;1200;mes;1;XCD;2024;sectorial;media;oit;Manufactura.
+KNA;500;semana;4.3333;XCD;2025;nacional;media;wageberg;
+VCT;1310;mes;1;XCD;2024;sectorial;media;oit;Manufactura.
+VEN;130;mes;1;VES;2022-03;nacional;alta;bloomberg;Sin aumento desde 2022. La mayoría recibe además bonos del Estado: el ingreso integral anunciado en 2026 es de unos US$240.
+ECU;482;mes;1;USD;2026-01;nacional;alta;hacecuentas;Se pagan además décimo tercero y décimo cuarto sueldo.
+PER;1230;mes;1;PEN;2026-10;nacional;alta;elperuano;Decreto Supremo 015-2026-TR.
+BOL;3300;mes;1;BOB;2026-01;nacional;media;bloomberg;
+PRY;3044000;mes;1;PYG;2026-07;nacional;alta;lanacionpy;
+URY;25383;mes;1;UYU;2026-07;nacional;media;bloomberg;
+CHL;553553;mes;1;CLP;2026-05;nacional;alta;hacecuentas;Ley 21.830. Trabajadores de 18 a 65 años.
+ARG;406400;mes;1;ARS;2026-12;nacional;media;hacecuentas;Cambia varias veces al año.
+BRA;1621;mes;1;BRL;2026-01;nacional;alta;hacecuentas;Se paga un salario 13. Algunos estados fijan pisos más altos.
+CAN;18.15;hora;173.33;CAD;2026-04;regional;media;deel;Tarifa federal. Cada provincia fija la suya. Jornada de 40 horas.
+USA;1257;mes;1;USD;2026-07;nacional;alta;eurostat;Mínimo federal de US$7,25 por hora. Muchos estados pagan bastante más.
+AUS;1004.90;semana;4.3333;AUD;2026-07;nacional;alta;deel;Semana de 38 horas.
+NZL;23.95;hora;173.33;NZD;2026-04;nacional;alta;deel;Jornada de 40 horas.
+FJI;935.28;mes;1;FJD;2024;nacional;media;oit;
+PNG;5;hora;182;PGK;2026;nacional;media;wageberg;
+SLB;1404;mes;1;SBD;2025;nacional;media;wageberg;
+VUT;57200;mes;1;VUV;2023;nacional;media;wageberg;
+WSM;908;mes;1;WST;2026;nacional;media;wageberg;
+KIR;225;mes;1;AUD;2016;nacional;media;wageberg;
+MHL;780;mes;1;USD;2025;nacional;media;wageberg;
+PLW;867;mes;1;USD;2025;nacional;media;wageberg;
+BEL;2234;mes;1;EUR;2026-07;nacional;alta;eurostat;
+BGR;620;mes;1;EUR;2026-07;nacional;alta;eurostat;
+CZE;22400;mes;1;CZK;2026-07;nacional;alta;eurostat;
+DEU;2343;mes;1;EUR;2026-07;nacional;alta;eurostat;€13,90 por hora.
+EST;946;mes;1;EUR;2026-07;nacional;alta;eurostat;
+IRL;2391;mes;1;EUR;2026-07;nacional;alta;eurostat;
+GRC;1073;mes;1;EUR;2026-07;nacional;alta;eurostat;Pagos de 14 meses repartidos en 12.
+ESP;1425;mes;1;EUR;2026-07;nacional;alta;eurostat;€1.221 en 14 pagas, repartidos en 12 meses.
+FRA;1897.35;mes;1;EUR;2026-12;nacional;media;wikipedia;SMIC revisado el 1 de diciembre de 2026.
+HRV;1050;mes;1;EUR;2026-07;nacional;alta;eurostat;
+CYP;1088;mes;1;EUR;2026-07;nacional;alta;eurostat;
+LVA;780;mes;1;EUR;2026-07;nacional;alta;eurostat;
+LTU;1153;mes;1;EUR;2026-07;nacional;alta;eurostat;
+LUX;2771;mes;1;EUR;2026-07;nacional;alta;eurostat;
+HUN;322800;mes;1;HUF;2026-07;nacional;alta;eurostat;
+MLT;994;mes;1;EUR;2026-07;nacional;alta;eurostat;
+NLD;2338;mes;1;EUR;2026-07;nacional;alta;eurostat;
+POL;4806;mes;1;PLN;2026-07;nacional;alta;eurostat;
+PRT;1073;mes;1;EUR;2026-07;nacional;alta;eurostat;€920 en 14 pagas, repartidos en 12 meses.
+ROU;4325;mes;1;RON;2026-07;nacional;alta;eurostat;
+SVN;1482;mes;1;EUR;2026-07;nacional;alta;eurostat;
+SVK;915;mes;1;EUR;2026-07;nacional;alta;eurostat;
+MNE;670;mes;1;EUR;2026-07;nacional;alta;eurostat;
+MDA;6300;mes;1;MDL;2026-07;nacional;alta;eurostat;
+MKD;38507;mes;1;MKD;2026-07;nacional;alta;eurostat;
+ALB;50000;mes;1;ALL;2026-07;nacional;alta;eurostat;
+SRB;87207;mes;1;RSD;2026-07;nacional;alta;eurostat;
+TUR;33030;mes;1;TRY;2026-07;nacional;alta;eurostat;Sube en enero de 2027.
+UKR;8647;mes;1;UAH;2026-07;nacional;alta;eurostat;
+GBR;12.71;hora;173.33;GBP;2026-04;nacional;alta;wikipedia;Mayores de 21 años, jornada de 40 horas.
+AND;1569;mes;1;EUR;2026;nacional;media;wageberg;
+MCO;2163;mes;1;EUR;2026;nacional;media;wageberg;
+SMR;1728.38;mes;1;EUR;2024;sectorial;media;oit;
+BIH;1476;mes;1;BAM;2026;regional;media;wageberg;Cada entidad fija el suyo.
+XKX;500;mes;1;EUR;2026;nacional;media;wageberg;
+RUS;27093;mes;1;RUB;2026-01;nacional;alta;wikipedia;Mínimo federal. Moscú paga más.
+BLR;858;mes;1;BYN;2026-01;nacional;media;wageberg;
+GEO;20;mes;1;GEL;1999;simbolico;media;oit;Fijado hace décadas y sin efecto práctico: nadie gana esto.
+ARM;75000;mes;1;AMD;2023-01;nacional;alta;oit;
+AZE;400;mes;1;AZN;2025-01;nacional;media;wageberg;
+KAZ;85000;mes;1;KZT;2026-01;nacional;alta;asiaref;Anunciado 111.000 desde enero de 2027.
+KGZ;3280;mes;1;KGS;2026;nacional;media;wageberg;
+TJK;1300;mes;1;TJS;2026;nacional;media;wageberg;Otra fuente reporta 1.000 a inicios de 2026.
+TKM;1410;mes;1;TMT;2025;nacional;baja;wageberg;A la tasa oficial. El cambio paralelo es muy distinto.
+UZB;1271000;mes;1;UZS;2025-08;nacional;alta;asiaref;
+MNG;792000;mes;1;MNT;2025-04;nacional;media;wageberg;
+JPN;1177;hora;173.33;JPY;2026-10;regional;media;deel;Promedio nacional ponderado, jornada de 40 horas. Tokio paga ¥1.280.
+KOR;2156880;mes;1;KRW;2026-01;nacional;alta;deel;₩10.320 por hora, 209 horas al mes.
+TWN;29500;mes;1;TWD;2026-01;nacional;alta;wikipedia;
+HKG;43.10;hora;173.33;HKD;2026-05;nacional;alta;asiaref;Jornada de 40 horas.
+MAC;7280;mes;1;MOP;2026;nacional;media;wageberg;
+CHN;2740;mes;1;CNY;2025-07;regional;alta;asiaref;Shanghái, el más alto del país. En otras provincias baja hasta cerca de ¥1.750.
+IDN;5729876;mes;1;IDR;2026-01;regional;media;interloop;Yakarta. En otras provincias es menos de la mitad.
+PHL;755;día;26;PHP;2026-07;regional;media;wikipedia;Metro Manila, no agrícola.
+VNM;5310000;mes;1;VND;2026-01;regional;alta;wikipedia;Región I (Hanói y Ho Chi Minh).
+THA;400;día;26;THB;2025-07;regional;media;hronline;Bangkok. En otras provincias arranca en 337 al día.
+MYS;1700;mes;1;MYR;2025-02;nacional;alta;asiaref;
+KHM;210;mes;1;USD;2026-01;sectorial;alta;hronline;Industria textil y de calzado.
+LAO;2500000;mes;1;LAK;2024-10;nacional;alta;wageberg;
+MMR;7800;día;26;MMK;2025-10;nacional;media;wageberg;A la tasa oficial. El cambio paralelo es muy distinto.
+TLS;115;mes;1;USD;2012;nacional;alta;oit;
+IND;178;día;26;INR;2017;regional;media;oit;Piso nacional de referencia. Cada estado fija el suyo y suele ser mayor.
+BGD;12500;mes;1;BDT;2023-12;sectorial;alta;oit;Industria de la confección.
+PAK;40700;mes;1;PKR;2026-07;regional;alta;asiaref;Islamabad, trabajador no calificado.
+LKA;30000;mes;1;LKR;2026-01;nacional;alta;asiaref;
+NPL;19550;mes;1;NPR;2025-07;nacional;alta;asiaref;
+BTN;3750;mes;1;BTN;2014;nacional;media;oit;
+MDV;4499;mes;1;MVR;2022;sectorial;media;wageberg;
+AFG;5500;mes;1;AFN;2017;sectorial;media;oit;
+IRN;168564604;mes;1;IRR;2026-03;nacional;baja;wageberg;Otra fuente reporta un valor base menor. El rial cambia de valor muy rápido.
+IRQ;350000;mes;1;IQD;2018-01;nacional;alta;asiaref;
+JOR;290;mes;1;JOD;2025-01;nacional;alta;asiaref;
+LBN;28000000;mes;1;LBP;2025-07;nacional;media;wageberg;
+SYR;12560;mes;1;SYP;2026-06;nacional;media;wageberg;En la nueva libra siria.
+ISR;6443.85;mes;1;ILS;2026-04;nacional;alta;asiaref;
+PSE;1880;mes;1;ILS;2022;nacional;media;wageberg;
+SAU;4000;mes;1;SAR;2021-04;sectorial;alta;asiaref;Solo para ciudadanos saudíes. No cubre a trabajadores extranjeros.
+OMN;325;mes;1;OMR;2013-07;sectorial;alta;asiaref;Solo para ciudadanos omaníes.
+QAT;1000;mes;1;QAR;2021-03;nacional;alta;asiaref;Más alojamiento y comida, o 800 QAR si no se entregan.
+KWT;75;mes;1;KWD;2017-06;nacional;alta;asiaref;
+DZA;24000;mes;1;DZD;2026-01;nacional;alta;afriref;
+MAR;3422.72;mes;1;MAD;2026-01;nacional;alta;afriref;Sector no agrícola.
+TUN;554.736;mes;1;TND;2026-01;nacional;alta;afriref;Régimen de 48 horas.
+EGY;7000;mes;1;EGP;2025-03;nacional;alta;afriref;Sector privado. Se reporta alza a 8.500 en enero de 2027.
+LBY;1000;mes;1;LYD;2023;nacional;media;wageberg;
+MRT;4500;mes;1;MRU;2023;nacional;media;wageberg;
+SEN;64223;mes;1;XOF;2023-07;nacional;alta;afriref;
+CIV;75000;mes;1;XOF;2023-01;nacional;alta;afriref;
+TGO;52500;mes;1;XOF;2023-01;nacional;alta;afriref;
+BEN;52000;mes;1;XOF;2023-01;nacional;alta;afriref;
+BFA;45000;mes;1;XOF;2023-11;nacional;alta;afriref;
+MLI;40000;mes;1;XOF;2016-01;nacional;alta;afriref;
+NER;42000;mes;1;XOF;2026-01;nacional;alta;afriref;
+GNB;59000;mes;1;XOF;2015;nacional;baja;afexponent;Las fuentes no coinciden: la OIT reporta 19.030.
+GIN;550000;mes;1;GNF;2022;nacional;media;oit;
+SLE;1200;mes;1;SLE;2026-04;nacional;media;afexponent;
+LBR;5.5;día;26;USD;2015;nacional;media;afexponent;Trabajador no calificado.
+GHA;21.77;día;27;GHS;2026-01;nacional;alta;afriref;
+NGA;70000;mes;1;NGN;2024-07;nacional;alta;afriref;
+CMR;60000;mes;1;XAF;2023-03;nacional;alta;afriref;Sector no agrícola.
+TCD;59995;mes;1;XAF;2011-01;nacional;alta;afriref;
+CAF;35000;mes;1;XAF;2024;nacional;baja;oit;Otra fuente reporta 29.000.
+GAB;150000;mes;1;XAF;2010;nacional;media;oit;Incluye el ingreso mínimo mensual. El salario base legal es 80.000.
+GNQ;117304;mes;1;XAF;2016-01;nacional;media;afriref;
+COG;70400;mes;1;XAF;2025-01;nacional;alta;afriref;
+COD;21500;día;26;CDF;2026-01;nacional;alta;afriref;
+AGO;100000;mes;1;AOA;2025-09;nacional;media;afexponent;Régimen general. Microempresas: 50.000.
+ZMB;1698.60;mes;1;ZMW;2024-01;sectorial;baja;afexponent;Trabajador general, categoría 1.
+ZWE;150;mes;1;USD;2024;nacional;media;afexponent;
+MWI;157500;mes;1;MWK;2026;nacional;baja;wageberg;Otra fuente reporta 126.000.
+MOZ;7072;mes;1;MZN;2026-04;sectorial;media;afexponent;Agricultura, el más bajo de los mínimos por sector.
+ZAF;30.23;hora;195;ZAR;2026-03;nacional;alta;afriref;Jornada de 45 horas.
+LSO;1640;mes;1;LSL;2026;sectorial;baja;wageberg;
+SWZ;1964.74;mes;1;SZL;2024-12;sectorial;media;afexponent;Trabajador general.
+NAM;18;hora;195;NAD;2025-01;nacional;alta;afriref;Jornada de 45 horas.
+BWA;9.06;hora;208;BWP;2024;sectorial;alta;afriref;Jornada de 48 horas.
+KEN;18047.40;mes;1;KES;2026-05;regional;media;afexponent;Trabajador general en ciudades principales.
+UGA;6000;mes;1;UGX;1984;simbolico;alta;afriref;Fijado en 1984 y sin efecto práctico: nadie gana esto.
+TZA;175000;mes;1;TZS;2026-01;sectorial;media;afexponent;Piso general del sector privado.
+BDI;160;día;26;BIF;1988;simbolico;alta;oit;Fijado en 1988 y sin efecto práctico: nadie gana esto.
+MDG;300000;mes;1;MGA;2026;nacional;media;wageberg;
+MUS;17745;mes;1;MUR;2026-01;nacional;alta;afriref;
+SYC;40.95;hora;173.33;SCR;2025-04;nacional;media;afexponent;Jornada de 40 horas.
+COM;55000;mes;1;KMF;2024;nacional;baja;oit;
+CPV;17000;mes;1;CVE;2025-01;nacional;media;wageberg;
+STP;3000;mes;1;STN;2025;sectorial;baja;afexponent;Sector público.
+GMB;50;día;26;GMD;2015;sectorial;baja;oit;
+AUT;;;;EUR;;sin_minimo;alta;wikipedia;Se fija por convenios colectivos de cada sector.
+CHE;;;;CHF;;sin_minimo;alta;wikipedia;No hay mínimo nacional. Algunos cantones, como Ginebra, sí tienen uno.
+DNK;;;;DKK;;sin_minimo;alta;eurostat;Se fija por convenios colectivos.
+FIN;;;;EUR;;sin_minimo;alta;eurostat;Se fija por convenios colectivos.
+ISL;;;;ISK;;sin_minimo;alta;eurostat;Se fija por convenios colectivos.
+ITA;;;;EUR;;sin_minimo;alta;eurostat;Se fija por convenios colectivos.
+NOR;;;;NOK;;sin_minimo;alta;eurostat;Se fija por convenios colectivos y mínimos por sector.
+SWE;;;;SEK;;sin_minimo;alta;eurostat;Se fija por convenios colectivos.
+LIE;;;;CHF;;sin_minimo;media;wikipedia;
+SGP;;;;SGD;;sin_minimo;alta;asiaref;Hay pisos salariales solo en algunos oficios.
+BRN;;;;BND;;sin_minimo;media;wikipedia;
+ARE;;;;AED;;sin_minimo;alta;asiaref;
+BHR;;;;BHD;;sin_minimo;alta;asiaref;Solo hay un piso para ciudadanos en el sector público.
+YEM;;;;YER;;sin_minimo;media;wikipedia;
+RWA;;;;RWF;;sin_minimo;alta;afriref;La ley lo prevé, pero no hay cifra vigente.
+ETH;;;;ETB;;sin_minimo;alta;afriref;No hay mínimo para el sector privado.
+ERI;;;;ERN;;sin_minimo;media;wikipedia;Solo existe para el sector público.
+DJI;;;;DJF;;sin_minimo;media;afexponent;
+SOM;;;;SOS;;sin_minimo;media;afexponent;
+SSD;;;;SSP;;sin_minimo;media;afexponent;
+TON;;;;TOP;;sin_minimo;media;wikipedia;
+TUV;;;;AUD;;sin_minimo;media;wikipedia;
+NRU;;;;AUD;;sin_minimo;media;wikipedia;
+FSM;;;;USD;;sin_minimo;media;wikipedia;Solo para empleados públicos y algunos estados.
+SDN;;;;SDG;;sin_dato;baja;afexponent;No hay una cifra verificable.
+PRK;;;;KPW;;sin_dato;baja;wikipedia;No hay una cifra verificable.
+LCA;;;;XCD;;sin_dato;baja;wikipedia;No encontré una cifra general vigente.

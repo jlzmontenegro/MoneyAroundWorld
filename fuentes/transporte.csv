@@ -1,0 +1,43 @@
+iso3;ciudad;monto;moneda;fuente
+COL;Bogotá;3550;COP;https://www.portafolio.co/economia/esta-es-la-nueva-tarifa-de-transmilenio-que-empieza-a-aplicar-desde-el-14-de-enero-de-2026-cuanto-subio-486009
+ECU;Quito;0.45;USD;https://surviajes.cl/noticias/precio-transporte-publico-sudamerica-2026-metro-bus-en-pesos-chilenos
+PER;Lima;1.50;PEN;https://surviajes.cl/noticias/precio-transporte-publico-sudamerica-2026-metro-bus-en-pesos-chilenos
+CHL;Santiago;895;CLP;https://chocale.cl/2026/02/alza-de-25-en-el-transporte-publico-pasaje-en-hora-punta-llegara-a-895/
+ARG;Buenos Aires;1966;ARS;https://www.cronista.com/informacion-gral/cuanto-costara-el-boleto-en-subte-en-diciembre-2026-tras-el-nuevo-aumento/
+BRA;São Paulo;5.40;BRL;https://diariodotransporte.com.br/2025/12/29/tarifa-do-metro-cptm-e-linhas-da-viamobilidade-em-sao-paulo-sera-reajustada-para-r-540-a-partir-de-6-de-janeiro/
+MEX;Ciudad de México;5;MXN;https://www.adn40.mx/ciudad/2025-12-15/clara-brugada-confirma-precio-oficial-metro-cdmx-2026/
+USA;Nueva York;3;USD;https://en.wikipedia.org/wiki/New_York_City_transit_fares
+ESP;Madrid;1.50;EUR;https://parisauthority.com/en/articles/transport-prices-ranking-2027
+FRA;París;2.55;EUR;https://parisauthority.com/en/articles/transport-prices-ranking-2027
+DEU;Berlín;4;EUR;https://parisauthority.com/en/articles/transport-prices-ranking-2027
+GBR;Londres;3.72;EUR;https://parisauthority.com/en/articles/transport-prices-ranking-2027
+NLD;Ámsterdam;3.40;EUR;https://parisauthority.com/en/articles/transport-prices-ranking-2027
+ITA;Roma;1.50;EUR;https://parisauthority.com/en/articles/transport-prices-ranking-2027
+IRL;Dublín;2;EUR;https://parisauthority.com/en/articles/transport-prices-ranking-2027
+PRT;Lisboa;1.90;EUR;https://parisauthority.com/en/articles/transport-prices-ranking-2027
+CZE;Praga;1.48;EUR;https://parisauthority.com/en/articles/transport-prices-ranking-2027
+HUN;Budapest;1.35;EUR;https://parisauthority.com/en/articles/transport-prices-ranking-2027
+GRC;Atenas;1.20;EUR;https://parisauthority.com/en/articles/transport-prices-ranking-2027
+TUR;Estambul;65;TRY;https://parisauthority.com/en/articles/transport-prices-ranking-2027
+ISL;Reikiavik;5.04;EUR;https://parisauthority.com/en/articles/transport-prices-ranking-2027
+JPN;Tokio;1.04;EUR;https://parisauthority.com/en/articles/transport-prices-ranking-2027
+ARE;Dubái;3;AED;https://parisauthority.com/en/articles/transport-prices-ranking-2027
+BEL;Bruselas;2.57;USD;https://gotripzi.com/destinations/brussels-be/cost
+DNK;Copenhague;3.45;USD;https://gotripzi.com/destinations/copenhagen-dk/cost
+IND;Nueva Delhi;0.66;USD;https://gotripzi.com/destinations/delhi-in/cost
+EGY;El Cairo;0.39;USD;https://gotripzi.com/destinations/cairo-eg/cost
+THA;Bangkok;1.29;USD;https://gotripzi.com/destinations/bangkok-th/cost
+VNM;Hanói;0.72;USD;https://gotripzi.com/destinations/hanoi-vn/cost
+FIN;Helsinki;3.53;USD;https://gotripzi.com/destinations/helsinki-fi/cost
+IDN;Yakarta;0.21;USD;https://gotripzi.com/destinations/jakarta-id/cost
+NPL;Katmandú;0.19;USD;https://gotripzi.com/destinations/kathmandu-np/cost
+BOL;La Paz;0.33;USD;https://gotripzi.com/destinations/la-paz-bo/cost
+SVN;Liubliana;1.61;USD;https://gotripzi.com/destinations/ljubljana-si/cost
+MAC;Macao;0.67;USD;https://gotripzi.com/destinations/macau-mo/cost
+MAR;Marrakech;0.40;USD;https://gotripzi.com/destinations/marrakech-ma/cost
+MUS;Port Louis;1.08;USD;https://gotripzi.com/destinations/mauritius-mu/cost
+JAM;Montego Bay;0.58;USD;https://gotripzi.com/destinations/montego-bay-jm/cost
+OMN;Mascate;1.18;USD;https://gotripzi.com/destinations/muscat-om/cost
+NOR;Oslo;3.93;USD;https://gotripzi.com/destinations/oslo-no/cost
+PAN;Ciudad de Panamá;0.32;USD;https://gotripzi.com/destinations/panama-city-pa/cost
+CHN;Shanghái;0.40;USD;https://gotripzi.com/destinations/shanghai-cn/cost

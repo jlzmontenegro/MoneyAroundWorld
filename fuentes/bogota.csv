@@ -1,0 +1,14 @@
+clave;nombre;grupo;precio;fuente;detalle
+cafe;Café o capuchino;comida;7200;https://gotripzi.com/destinations/bogota-co/cost;Juan Valdez o cafetería local
+desayuno;Desayuno;comida;12000;supuesto;Supuesto propio, sin fuente publicada
+almuerzo;Almuerzo sencillo;comida;16000;https://www.valoraanalitik.com/precio-del-corrientazo-llegara-a-20000-en-2026/;Corrientazo: punto medio de $14.000 a $18.000 (Acodres)
+cena;Cena en restaurante;comida;68000;https://world-prices.com/es/colombia/precios/bogota;Tres platos en restaurante de gama media, por persona
+cerveza;Cerveza en bar;comida;5100;https://gotripzi.com/destinations/bogota-co/cost;Nacional
+pasaje;Pasaje de metro o bus;transporte;3550;https://www.portafolio.co/economia/esta-es-la-nueva-tarifa-de-transmilenio-que-empieza-a-aplicar-desde-el-14-de-enero-de-2026-cuanto-subio-486009;TransMilenio
+camaeco;Noche económica;alojamiento;105700;https://gotripzi.com/destinations/bogota-co/cost;Hostal u hotel sencillo, una persona
+camamid;Noche en hotel medio;alojamiento;245400;https://gotripzi.com/destinations/bogota-co/cost;Una persona
+arriendo;Arriendo, 1 habitación;vivir;2000000;https://www.aptologia.com/indice-arriendo/bogota/2026-12;Mediana entre $1.600.000 y $2.100.000 según la fuente
+servicios;Servicios e internet;vivir;325000;https://cuantomecuesta.com/co/vivir-bogota/;Punto medio, estratos 3 y 4
+mercado;Mercado, una persona;vivir;550000;https://cuantomecuesta.com/co/vivir-bogota/;Cocinando en casa
+comeco;Comida del día, económica;viaje;57900;https://gotripzi.com/destinations/bogota-co/cost;Una persona
+commid;Comida del día, media;viaje;132900;https://gotripzi.com/destinations/bogota-co/cost;Una persona

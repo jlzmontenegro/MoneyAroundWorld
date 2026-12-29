@@ -1,0 +1,189 @@
+// Arma docs/datos/datos.json a partir de fuentes/*.csv y de APIs públicas.
+// Uso: node scripts/construir-datos.mjs [carpeta-cache]
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const CACHE = process.argv[2];
+const csv = (f) => {
+  const [cab, ...filas] = fs.readFileSync(path.join(RAIZ, 'fuentes', f), 'utf8').trim().split(/\r?\n/);
+  const k = cab.split(';');
+  return filas.map((l) => Object.fromEntries(l.split(';').map((v, i) => [k[i], v])));
+};
+async function traer(nombre, url) {
+  const f = CACHE && path.join(CACHE, nombre);
+  if (f && fs.existsSync(f)) return fs.readFileSync(f, 'utf8');
+  const r = await fetch(url, { signal: AbortSignal.timeout(60000) });
+  if (!r.ok) throw new Error(`${url} respondió ${r.status}`);
+  const t = await r.text();
+  if (f) { fs.mkdirSync(CACHE, { recursive: true }); fs.writeFileSync(f, t); }
+  return t;
+}
+
+// Categorías del Programa de Comparación Internacional (Banco Mundial, 2021)
+const CAT = { general: '1000000', hogar: '9100000', alimentos: '1101000', restaurantes: '1111000', vivienda: '9060000' };
+const icpUrl = (s) => `https://api.worldbank.org/v2/sources/90/country/all/series/${s}/classification/PX.WL/time/YR2021/data?format=json&per_page=500`;
+const [fxT, pppT, paisesT, codT, bmT, ...icpT] = await Promise.all([
+  traer('fx.json', 'https://open.er-api.com/v6/latest/USD'),
+  traer('imf_ppp.xml', 'https://api.imf.org/external/sdmx/2.1/data/WEO/.PPPEX.A?startPeriod=2021&endPeriod=2027'),
+  traer('countries.json', 'https://api.worldbank.org/v2/country?format=json&per_page=400'),
+  traer('codes.json', 'https://cdn.jsdelivr.net/npm/i18n-iso-countries@7/codes.json'),
+  traer('bigmac.csv', 'https://raw.githubusercontent.com/TheEconomist/big-mac-data/master/output-data/big-mac-full-index.csv'),
+  ...Object.values(CAT).map((s) => traer(`icp_${s}.json`, icpUrl(s))),
+]);
+
+const fx = JSON.parse(fxT);
+const tasa = fx.rates;
+const ppp = {};
+for (const m of pppT.matchAll(/<Series([^>]*)>([\s\S]*?)<\/Series>/g)) {
+  const c = /COUNTRY="([^"]+)"/.exec(m[1])?.[1];
+  if (!c) continue;
+  ppp[c] = {};
+  for (const o of m[2].matchAll(/<Obs([^>]*)\/>/g)) {
+    ppp[c][/TIME_PERIOD="(\d+)"/.exec(o[1])?.[1]] = +/OBS_VALUE="([^"]+)"/.exec(o[1])?.[1];
+  }
+}
+const icp = {};
+Object.keys(CAT).forEach((k, i) => {
+  icp[k] = {};
+  for (const d of JSON.parse(icpT[i]).source.data) if (d.value != null) icp[k][d.variable.find((v) => v.concept === 'Country').id] = d.value;
+});
+const wb = Object.fromEntries(JSON.parse(paisesT)[1].map((c) => [c.id, c]));
+const cod = Object.fromEntries(JSON.parse(codT).map((c) => [c[1], c]));
+cod.XKX = ['XK', 'XKX', null];
+const bm = {};
+{
+  const l = bmT.trim().split(/\r?\n/).map((x) => x.split(','));
+  const ult = l.at(-1)[0];
+  for (const r of l) if (r[0] === ult) bm[r[1]] = { local: +r[4], fecha: ult };
+}
+
+// Ciudad de llegada cuando el aeropuerto principal no está en la capital, y coordenadas que faltan.
+const CIUDAD = {
+  USA: ['Miami', 25.79, -80.29], BRA: ['São Paulo', -23.43, -46.47], CAN: ['Toronto', 43.68, -79.63], AUS: ['Sídney', -33.95, 151.18],
+  NZL: ['Auckland', -37.01, 174.79], TUR: ['Estambul', 41.26, 28.74], CHN: ['Shanghái', 31.14, 121.81], ZAF: ['Johannesburgo', -26.14, 28.25],
+  ARE: ['Dubái', 25.25, 55.36], CHE: ['Zúrich', 47.46, 8.55], VNM: ['Ho Chi Minh', 10.82, 106.65], MAR: ['Casablanca', 33.37, -7.59],
+  KAZ: ['Almaty', 43.35, 77.04], NGA: ['Lagos', 6.58, 3.32], TZA: ['Dar es-Salam', -6.88, 39.2], ISR: ['Tel Aviv', 32.01, 34.89],
+  MMR: ['Rangún', 16.91, 96.13], TWN: ['Taipéi', 25.08, 121.23], HKG: ['Hong Kong', 22.31, 113.91], MAC: ['Macao', 22.15, 113.59],
+  PSE: ['Amán', 31.72, 35.99], ECU: ['Quito', -0.13, -78.36], BOL: ['Santa Cruz', -17.64, -63.14], BEN: ['Cotonú', 6.36, 2.38],
+  CIV: ['Abiyán', 5.26, -3.93], NRU: ['Yaren', -0.55, 166.92], TUV: ['Funafuti', -8.52, 179.2], YEM: ['Adén', 12.83, 45.03],
+};
+// Capitales que el Banco Mundial da en inglés.
+const EN_ESPANOL = { 'Mexico City': 'Ciudad de México', 'Guatemala City': 'Ciudad de Guatemala', 'San Jose': 'San José', 'Panama City': 'Ciudad de Panamá', Havana: 'La Habana', 'Port-au-Prince': 'Puerto Príncipe', 'Port-of-Spain': 'Puerto España', Belmopan: 'Belmopán', Nassau: 'Nasáu', 'Saint George\'s': 'Saint George', Asuncion: 'Asunción', 'Port Moresby': 'Puerto Moresby', 'Port-Vila': 'Port Vila', Brussels: 'Bruselas', Sofia: 'Sofía', Prague: 'Praga', Berlin: 'Berlín', Tallinn: 'Tallin', Dublin: 'Dublín', Athens: 'Atenas', Paris: 'París', Vilnius: 'Vilna', Luxembourg: 'Luxemburgo', Valletta: 'La Valeta', Amsterdam: 'Ámsterdam', Warsaw: 'Varsovia', Lisbon: 'Lisboa', Bucharest: 'Bucarest', Ljubljana: 'Liubliana', Chisinau: 'Chisináu', Skopje: 'Skopie', Tirane: 'Tirana', Belgrade: 'Belgrado', London: 'Londres', Monaco: 'Mónaco', Moscow: 'Moscú', Tbilisi: 'Tiflis', Yerevan: 'Ereván', Baku: 'Bakú', Bishkek: 'Biskek', Dushanbe: 'Dusambé', Ashgabat: 'Asjabad', Tashkent: 'Taskent', Ulaanbaatar: 'Ulán Bator', Tokyo: 'Tokio', Seoul: 'Seúl', Jakarta: 'Yakarta', 'Phnom Penh': 'Nom Pen', Vientiane: 'Vientián', 'New Delhi': 'Nueva Delhi', Dhaka: 'Daca', Kathmandu: 'Katmandú', Thimphu: 'Timbu', Male: 'Malé', Tehran: 'Teherán', Baghdad: 'Bagdad', Amman: 'Amán', Damascus: 'Damasco', Riyadh: 'Riad', Muscat: 'Mascate', 'Kuwait City': 'Ciudad de Kuwait', Algiers: 'Argel', Tunis: 'Túnez', Cairo: 'El Cairo', Tripoli: 'Trípoli', Nouakchott: 'Nuakchot', Lome: 'Lomé', Ouagadougou: 'Uagadugú', Bissau: 'Bisáu', Conakry: 'Conakri', Accra: 'Acra', Yaounde: 'Yaundé', 'N\'Djamena': 'Yamena', Kinshasa: 'Kinsasa', Gaborone: 'Gaborone', Bujumbura: 'Buyumbura', 'Sao Tome': 'Santo Tomé', Vienna: 'Viena', Copenhagen: 'Copenhague', Reykjavik: 'Reikiavik', Rome: 'Roma', Stockholm: 'Estocolmo', Singapore: 'Singapur', 'Addis Ababa': 'Adís Abeba', Djibouti: 'Yibuti', Mogadishu: 'Mogadiscio', Juba: 'Yuba', 'Nuku\'alofa': 'Nukualofa', Khartoum: 'Jartum', Pyongyang: 'Pionyang' };
+const REGION = { LCN: 'América Latina y Caribe', NAC: 'Norteamérica', ECS: 'Europa y Asia Central', EAS: 'Asia y Oceanía', SAS: 'Asia y Oceanía', MEA: 'Medio Oriente y Norte de África', SSF: 'África subsahariana' };
+const REGION_FIJA = { TWN: 'Asia y Oceanía', AFG: 'Asia y Oceanía', PAK: 'Asia y Oceanía' };
+const NOMBRE = { TUR: 'Turquía', MMR: 'Myanmar', CIV: 'Costa de Marfil', COD: 'R. D. del Congo', COG: 'Congo', PSE: 'Palestina', HKG: 'Hong Kong', MAC: 'Macao', XKX: 'Kosovo', SWZ: 'Esuatini', BIH: 'Bosnia y Herzegovina', CZE: 'Chequia', BHS: 'Bahamas', SAU: 'Arabia Saudita' };
+const nombres = new Intl.DisplayNames(['es'], { type: 'region' });
+
+const km = (a, b, c, d) => {
+  const r = Math.PI / 180, x = Math.sin(((c - a) * r) / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin(((d - b) * r) / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(x));
+};
+const BOG = [4.7, -74.15];
+const rutas = csv('vuelos.csv').map((v) => ({ ...v, km: km(...BOG, +v.lat, +v.lon), min: +v.min, max: +v.max }));
+// Recta en escala log-log: el precio crece con la distancia, pero cada vez menos.
+const ajuste = (campo) => {
+  const X = rutas.map((v) => Math.log(v.km)), Y = rutas.map((v) => Math.log(v[campo]));
+  const mx = X.reduce((a, b) => a + b) / X.length, my = Y.reduce((a, b) => a + b) / Y.length;
+  const m = X.reduce((s, x, i) => s + (x - mx) * (Y[i] - my), 0) / X.reduce((s, x) => s + (x - mx) ** 2, 0);
+  return (d) => Math.exp(my + m * (Math.log(d) - mx));
+};
+const vMin = ajuste('min'), vMax = ajuste('max');
+const redondo = (v, n = 50000) => Math.round(v / n) * n;
+
+// Nivel de precios de hoy frente a EE. UU.: factor PPA del FMI a fin de 2026 / tasa de cambio de hoy.
+const nivel = (iso, moneda) => {
+  const p = ppp[iso];
+  if (!p?.[2026] || !tasa[moneda]) return null;
+  return Math.sqrt(p[2026] * (p[2027] || p[2026])) / tasa[moneda];
+};
+const bus = Object.fromEntries(csv('transporte.csv').map((t) => [t.iso3, t]));
+const aviso = [];
+const paises = csv('salarios.csv').map((s) => {
+  const w = wb[s.iso3], c = cod[s.iso3];
+  if (!tasa[s.moneda] && s.monto) aviso.push(`${s.iso3}: sin tasa para ${s.moneda}`);
+  const [ciudad, lat, lon] = CIUDAD[s.iso3] || [EN_ESPANOL[w?.capitalCity] || w?.capitalCity, +w?.latitude, +w?.longitude];
+  const ahora = nivel(s.iso3, s.moneda === 'USD' && s.iso3 === 'KHM' ? 'KHR' : s.iso3 === 'LBR' ? 'LRD' : s.iso3 === 'ZWE' ? 'ZWG' : s.moneda);
+  let precios = null;
+  if (ahora && icp.general[s.iso3]) {
+    const base = icp.general[s.iso3] / icp.general.USA, cambio = ahora / base;
+    if (cambio < 0.45 || cambio > 2.2) aviso.push(`${s.iso3}: nivel de precios cambió x${cambio.toFixed(2)} desde 2021, se descarta`);
+    else precios = Object.fromEntries(['hogar', 'alimentos', 'restaurantes', 'vivienda'].filter((k) => icp[k][s.iso3]).map((k) => [k, (icp[k][s.iso3] / icp[k].USA) * cambio]));
+    if (precios && !precios.hogar) precios = null;
+  }
+  const mensual = s.monto ? +s.monto * +s.por_mes : null;
+  const dist = s.iso3 === 'COL' ? 0 : km(...BOG, lat, lon);
+  const real = rutas.find((r) => r.destino === ciudad);
+  const p = {
+    id: s.iso3, iso2: c[0], num: c[2], nombre: NOMBRE[s.iso3] || nombres.of(c[0]), region: REGION_FIJA[s.iso3] || REGION[w?.region.id],
+    moneda: s.moneda, monto: s.monto ? +s.monto : null, unidad: s.unidad || null, mensual, usd: mensual ? mensual / tasa[s.moneda] : null, tasa: tasa[s.moneda] || null,
+    desde: s.desde, tipo: s.tipo, confianza: s.confianza, fuente: s.fuente, nota: s.nota, precios, ciudad, lat, lon, km: Math.round(dist),
+  };
+  if (dist) p.vuelo = real ? { min: real.min, max: real.max, publicado: true } : { min: redondo(Math.max(700000, vMin(dist))), max: redondo(Math.max(1200000, vMax(dist))) };
+  const b = bus[s.iso3];
+  if (b) p.pasaje = { usd: +b.monto / tasa[b.moneda], ciudad: b.ciudad, local: +b.monto, moneda: b.moneda };
+  const iso = bm[s.iso3] || (tasa.EUR && s.moneda === 'EUR' && { local: bm.EUZ?.local, zona: true });
+  if (iso?.local) p.bigmac = { usd: iso.local / tasa[s.moneda], ...(iso.zona && { zona: true }) };
+  return p;
+});
+const col = paises.find((p) => p.id === 'COL');
+for (const p of paises) if (p.precios) for (const k in p.precios) p.precios[k] = +(p.precios[k] / 1).toFixed(4);
+const relCol = { ...col.precios };
+for (const p of paises) if (p.precios) p.rel = Object.fromEntries(Object.entries(p.precios).map(([k, v]) => [k, +(v / relCol[k]).toFixed(4)]));
+paises.forEach((p) => delete p.precios);
+
+// Precios por país, en dólares. [valor, 1] = publicado; [valor, 0] = estimado.
+// Lo que falta se estima con una recta (log-log) entre el precio publicado en las ciudades
+// que sí tienen dato y el índice de precios de restaurantes u hogares del Banco Mundial.
+const bogota = Object.fromEntries(csv('bogota.csv').map((b) => [b.clave, +b.precio / tasa.COP]));
+const obs = {};
+const anotar = (iso, k, v) => { if (v !== '' && v != null && !Number.isNaN(+v)) (obs[iso] ??= {})[k] = +v; };
+const pub = csv('precios.csv'), pres = csv('presupuesto.csv');
+for (const r of pub) for (const k of ['cafe', 'almuerzo', 'cena', 'cerveza']) anotar(r.iso3, k, r[k]);
+for (const r of pres) for (const k of ['camaeco', 'camamid', 'comeco', 'commid']) anotar(r.iso3, k, r[k]);
+for (const p of paises) if (p.pasaje) anotar(p.id, 'pasaje', p.pasaje.usd);
+for (const k of Object.keys(bogota)) if (!['desayuno', 'arriendo', 'servicios', 'mercado'].includes(k)) anotar('COL', k, bogota[k]);
+const recta = {};
+for (const k of ['cafe', 'almuerzo', 'cena', 'cerveza', 'pasaje', 'camaeco', 'camamid', 'comeco', 'commid']) {
+  const idx = k === 'pasaje' ? 'hogar' : 'restaurantes';
+  const pts = paises.filter((p) => p.rel && obs[p.id]?.[k]).map((p) => [Math.log(p.rel[idx]), Math.log(obs[p.id][k])]);
+  const n = pts.length, mx = pts.reduce((s, a) => s + a[0], 0) / n, my = pts.reduce((s, a) => s + a[1], 0) / n;
+  const m = pts.reduce((s, a) => s + (a[0] - mx) * (a[1] - my), 0) / pts.reduce((s, a) => s + (a[0] - mx) ** 2, 0);
+  const err = pts.map((a) => Math.abs(a[1] - my - m * (a[0] - mx))).sort((a, b) => a - b);
+  recta[k] = { idx, f: (x) => Math.exp(my + m * (Math.log(x) - mx)), n, pendiente: m, error: Math.exp(err[n >> 1]) - 1 };
+}
+for (const p of paises) {
+  const o = obs[p.id] || {}, q = {};
+  for (const k of Object.keys(recta)) {
+    if (o[k]) q[k] = [o[k], 1];
+    else if (p.rel) q[k] = [recta[k].f(p.rel[recta[k].idx]), 0];
+  }
+  if (p.id === 'COL') q.desayuno = [bogota.desayuno, 0];
+  else if (q.almuerzo && q.cafe) q.desayuno = [bogota.desayuno * Math.sqrt((q.almuerzo[0] / bogota.almuerzo) * (q.cafe[0] / bogota.cafe)), 0];
+  if (p.rel) {
+    const pub1 = p.id === 'COL' ? 1 : 0;
+    q.arriendo = [bogota.arriendo * p.rel.vivienda, pub1];
+    q.servicios = [bogota.servicios * p.rel.vivienda, pub1];
+    q.mercado = [bogota.mercado * p.rel.alimentos, pub1];
+  }
+  for (const k in q) q[k][0] = +q[k][0].toFixed(3);
+  if (Object.keys(q).length) p.precio = q;
+  const c = pub.find((r) => r.iso3 === p.id), d = pres.find((r) => r.iso3 === p.id);
+  p.ciudadPrecios = p.id === 'COL' ? 'Bogotá' : c?.ciudad;
+  if (d) p.paginaPrecios = d.pagina;
+}
+console.log('Error típico de lo estimado:', Object.entries(recta).map(([k, r]) => `${k} ±${Math.round(r.error * 100)}% (n=${r.n}, m=${r.pendiente.toFixed(2)})`).join(', '));
+
+const salida = {
+  actualizado: new Date(fx.time_last_update_unix * 1000).toISOString().slice(0, 10),
+  cop: tasa.COP, colombia: { 2026: 1750905, 2027: 1927746, auxilio2026: 249095, auxilio2027: 294254 },
+  bogota: csv('bogota.csv').map((b) => ({ ...b, precio: +b.precio })),
+  rutas: rutas.map(({ destino, km, min, max }) => ({ destino, km: Math.round(km), min, max })),
+  error: Object.fromEntries(Object.entries(recta).map(([k, r]) => [k, +r.error.toFixed(2)])),
+  fuentes: Object.fromEntries(csv('fuentes.csv').map((f) => [f.clave, { nombre: f.nombre, url: f.url }])), paises,
+};
+fs.mkdirSync(path.join(RAIZ, 'docs/datos'), { recursive: true });
+fs.writeFileSync(path.join(RAIZ, 'docs/datos/datos.json'), JSON.stringify(salida));
+console.log(`${paises.length} países, ${paises.filter((p) => p.usd).length} con salario, ${paises.filter((p) => p.rel).length} con precios`);
+aviso.forEach((a) => console.log('AVISO', a));
