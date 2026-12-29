@@ -84,6 +84,20 @@ const km = (a, b, c, d) => {
 const BOG = [4.7, -74.15];
 const leerRutas = (f) => Object.fromEntries(csv(f).map((v) => [v.iso3, { min: +v.min, max: +v.max, fuente: v.fuente, tipo: v.tipo, fecha: v.fecha, ...(v.mes && { mes: +v.mes }) }]));
 const rutas = leerRutas('vuelos.csv'), rutasCali = leerRutas('vuelos-cali.csv');
+// Precio promedio de cada mes. Un mes que se dispara o se hunde solo, muy lejos de los dos vecinos, casi siempre
+// viene de muy pocas búsquedas: se descarta y ese mes queda sin precio propio.
+const MES3 = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'], descartados = [];
+for (const f of csv('vuelos-mes.csv')) {
+  const r = (f.desde === 'BOG' ? rutas : rutasCali)[f.iso3], v = MES3.map((m) => +f[m] || null);
+  if (!r) { aviso.push(`${f.iso3}: precio por mes sin tiquete`); continue; }
+  const vecino = (i, d) => { let k = i; do k = (k + d + 12) % 12; while (!v[k]); return v[k]; };
+  const mal = v.map((x, i) => x && (x > 1.5 * Math.max(vecino(i, -1), vecino(i, 1)) || x < 0.6 * Math.min(vecino(i, -1), vecino(i, 1))));
+  r.m = v.map((x, i) => { if (mal[i]) descartados.push(`${f.desde}-${f.iso3} ${MES3[i]}`); return x && !mal[i] ? Math.round(x / 1000) * 1000 : null; });
+  const L = r.m.filter(Boolean);
+  r.prom = Math.round(L.reduce((a, b) => a + b) / L.length / 1000) * 1000;
+  r.mes = r.m.indexOf(Math.min(...L)) + 1;
+}
+console.log('Meses descartados:', descartados.join(', '));
 // Recta en escala log-log: el precio crece con la distancia, pero cada vez menos.
 const ajuste = (rutas, campo) => {
   const X = rutas.map((v) => Math.log(v.km)), Y = rutas.map((v) => Math.log(v[campo]));
@@ -208,7 +222,7 @@ for (const p of paises) {
   if (v) p.visa = { tipo: v.tipo, dias: v.dias, costo: v.costo, nota: v.nota, confirma: v.confirma, url: v.url, urlCosto: v.url_costo, usd: v.monto === '' ? null : +(+v.monto / tasa[v.moneda]).toFixed(2) };
   if (v?.monto && !tasa[v.moneda]) aviso.push(`${p.id}: visa sin tasa para ${v.moneda}`);
   const at = atractivos[p.id];
-  if (at) p.atractivo = { ciudad: at.ciudad, pais: at.pais, guiaCiudad: at.guia_ciudad, guiaPais: at.guia_pais };
+  if (at) p.atractivo = { ciudad: at.ciudad, pais: at.pais, guiaCiudad: at.guia_ciudad, guiaPais: at.guia_pais, aqui: at.aqui, resto: at.resto };
   const i = idiomas[p.id];
   if (i) p.idioma = { oficiales: i.oficiales.split('|'), nivel: +i.nivel || null, es: +i.espanol, en: +i.ingles, ef: +i.ef || null };
   const g = seguridad[p.id];

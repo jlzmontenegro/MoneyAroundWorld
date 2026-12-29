@@ -12,7 +12,7 @@
 
   const P = D.paises, porId = new Map(P.map((p) => [p.id, p])), porNum = new Map(P.filter((p) => p.num).map((p) => [p.num, p]));
   const COL = porId.get('COL');
-  const E = { id: 'ECU', anio: '2026', aux: false, vista: 'puntaje', modo: 'precio', estilo: 'eco', dias: 7, mes: 0, personas: 1, desde: 'BOG', ingreso: 1750905, orden: 'puntaje', asc: false, todas: false };
+  const E = { id: 'ECU', anio: '2026', aux: false, vista: 'puntaje', modo: 'precio', estilo: 'eco', dias: 7, mes: 0, tipo: '', plata: 0, personas: 1, desde: 'BOG', ingreso: 1750905, orden: 'puntaje', asc: false, todas: false };
 
   // ---------- formato ----------
   const nf = (o) => new Intl.NumberFormat('es-CO', o);
@@ -48,6 +48,16 @@
   try { if (SALIDA[localStorage.getItem('desde')]) E.desde = localStorage.getItem('desde'); } catch { /* sin almacenamiento */ }
   const vuelo = (p) => (E.desde === 'CLO' ? p.vueloCali : p.vuelo);
   const sale = () => SALIDA[E.desde].ciudad;
+  // Precio del tiquete: el promedio del mes escogido; sin mes, el promedio del año; si no hay serie, la mitad del rango.
+  const delMes = (v) => (E.mes && v.m?.[E.mes - 1]) || 0;
+  const tiquete = (v) => delMes(v) || v.prom || (v.min + v.max) / 2;
+  const notaMes = (p) => {
+    const v = vuelo(p), x = delMes(v);
+    if (!E.mes) return v.m ? `Entre ${millones(Math.min(...v.m.filter(Boolean)))} y ${millones(Math.max(...v.m.filter(Boolean)))}, según el mes` : `${millones(v.min)} a ${millones(v.max)}`;
+    if (!x) return `Sin precio publicado para ${MESES[E.mes - 1]}: uso el ${v.prom ? 'promedio del año' : 'general'}`;
+    const d = Math.round((x / v.prom - 1) * 100);
+    return `En ${MESES[E.mes - 1]}, ${Math.abs(d) < 3 ? 'parecido al promedio del año' : `${Math.abs(d)} % ${d > 0 ? 'más' : 'menos'} que el promedio del año`}`;
+  };
 
   // ---------- cálculos ----------
   const base = () => D.colombia[E.anio] + (E.aux ? D.colombia['auxilio' + E.anio] : 0);
@@ -58,7 +68,7 @@
     salario: (p) => (efectivo(p) ? enCop(p) / base() : null),
     rinde: (p) => (efectivo(p) && p.rel ? enCop(p) / base() / p.rel.hogar : null),
     costo: (p) => p.rel?.hogar ?? null,
-    vuelo: (p) => (vuelo(p) ? (vuelo(p).min + vuelo(p).max) / 2 : null),
+    vuelo: (p) => (vuelo(p) ? tiquete(vuelo(p)) : null),
     banco: (p) => p.banco?.nivel || null,
     visa: (p) => (p.visa ? NIVEL_VISA[p.visa.tipo] : null),
     alerta: (p) => p.alerta?.nivel || null,
@@ -73,7 +83,7 @@
     salario: { que: 'Cuántos salarios mínimos de Colombia equivalen a uno de cada país, al cambio de hoy.', cortes: CORTES, col: DIV, eti: ['¼', '½', '0,8', '1,25', '2', '4'], izq: 'Gana menos', der: 'Gana más' },
     rinde: { que: 'Lo que el mínimo de cada país alcanza a comprar allá mismo, frente a lo que compra el mínimo de Colombia acá.', cortes: CORTES, col: DIV, eti: ['¼', '½', '0,8', '1,25', '2', '4'], izq: 'Alcanza para menos', der: 'Alcanza para más' },
     costo: { que: 'Cuánto cuesta la vida frente a Colombia. En 1, cuesta igual.', cortes: CORTES_COSTO, col: DIV_INV, eti: ['0,5', '0,65', '0,85', '1,15', '1,4', '1,8'], izq: 'Más barato', der: 'Más caro' },
-    vuelo: { get que() { return `Tiquete de ida y vuelta desde ${sale()}, precio medio por persona.`; }, cortes: CORTES_VUELO, col: SEC, eti: ['$2 M', '$4 M', '$6 M', '$8 M'], izq: 'Más barato', der: 'Más caro' },
+    vuelo: { get que() { return `Tiquete de ida y vuelta desde ${sale()}${E.mes ? ' en ' + MESES[E.mes - 1] : ''}, precio promedio por persona.${E.mes ? ' Donde no hay precio por mes, uso el general.' : ''}`; }, cortes: CORTES_VUELO, col: SEC, eti: ['$2 M', '$4 M', '$6 M', '$8 M'], izq: 'Más barato', der: 'Más caro' },
     banco: { que: 'Qué tan fácil es abrir una cuenta de ahorros siendo colombiano y sin vivir allá.', cortes: [1.5, 2.5], col: ['b1', 'b2', 'b3'].map(css), nombres: ['Basta el pasaporte', 'Con condiciones', 'Piden residencia o visa'] },
     visa: { que: 'Qué te piden para entrar como turista con pasaporte colombiano.', cortes: [1.5, 2.5], col: ['b1', 'b2', 'b3'].map(css), nombres: ['Sin visa', 'Por internet o al llegar', 'Visa antes de viajar'] },
     alerta: { que: 'Alerta de viaje más alta entre las de Estados Unidos y Canadá. Colombia está en nivel 3.', cortes: [1.5, 2.5, 3.5], col: ['n0', 'r1', 'r2', 'r3'].map(css), nombres: ['1. Precaución normal', '2. Más precaución', '3. Replantear el viaje', '4. No viajar'] },
@@ -82,7 +92,7 @@
   const NIVEL = { 1: 'Suele bastar el pasaporte', 2: 'Se puede, con condiciones', 3: 'Casi siempre piden residencia o visa larga' };
   const VISA = { cedula: 'Entras sin visa, basta la cédula', libre: 'Entras sin visa', eta: 'Permiso electrónico antes de viajar', evisa: 'Visa por internet', llegada: 'Visa al llegar', visa: 'Necesitas visa antes de viajar' };
   const ALERTA = { 1: 'Precaución normal', 2: 'Más precaución de lo normal', 3: 'Mejor replantear el viaje', 4: 'No viajar' };
-  const lista_y = (L) => (L.length < 2 ? L.join('') : L.slice(0, -1).join(', ') + ' y ' + L.at(-1));
+  const lista_y = (L) => (L.length < 2 ? L.join('') : L.slice(0, -1).join(', ') + (/^h?i(?!e)/i.test(L.at(-1)) ? ' e ' : ' y ') + L.at(-1));
   const textoIdioma = (p) => { const i = p.idioma; return { 1: 'Te defiendes en español', 2: 'Te defiendes con inglés', 3: `Conviene saber ${i.oficiales[0]}` }[i.nivel] || `Se habla ${i.oficiales[0]}`; };
   const sinBanco = (p) => (p.banco ? 'Sin respuesta clara' : 'Aún sin investigar');
   const color = (p) => {
@@ -120,7 +130,7 @@
   $('#todo').onclick = () => svg.transition().duration(quieto).call(zoom.transform, d3.zoomIdentity);
   const textoVista = (p) => {
     const v = M[E.vista](p);
-    if (E.vista === 'vuelo') return vuelo(p) ? `${millones(vuelo(p).min)} a ${millones(vuelo(p).max)}` : 'Punto de partida';
+    if (E.vista === 'vuelo') return vuelo(p) ? `${vuelo(p).fuente ? '' : '≈ '}${millones(M.vuelo(p))}` : 'Punto de partida';
     if (E.vista === 'banco') return p.id === 'COL' ? 'Tu país' : v ? NIVEL[v] : sinBanco(p);
     if (E.vista === 'visa') return p.id === 'COL' ? 'Tu país' : v ? VISA[p.visa.tipo] + (p.visa.dias ? `, ${p.visa.dias}` : '') : 'Sin dato';
     if (E.vista === 'alerta') return p.id === 'COL' ? 'Tu país: nivel 3' : v ? `Nivel ${v}: ${ALERTA[v].toLowerCase()}` : 'Sin dato';
@@ -148,10 +158,13 @@
     for (const s of [formas, puntos]) s.style('fill', (d) => color(d.p)).classed('col', (d) => d.p?.id === 'COL').classed('sel', (d) => d.p?.id === E.id);
     formas.filter((d) => d.p?.id === E.id || d.p?.id === 'COL').raise();
     const p = porId.get(E.id);
+    // En el puntaje se ven pálidos los destinos que no cumplen los filtros.
+    const pasan = E.vista === 'puntaje' && new Set(orden().map((x) => x.p.id)), fuera = pasan && pasan.size < P.filter(esApto).length;
+    for (const s of [formas, puntos]) s.style('opacity', (d) => (fuera && d.p && esApto(d.p) && !pasan.has(d.p.id) ? 0.25 : null));
     ruta.attr('d', ['vuelo', 'puntaje'].includes(E.vista) && vuelo(p) ? trazo({ type: 'LineString', coordinates: [SALIDA[E.desde].xy, [p.lon, p.lat]] }) : null);
     $('#mapaQue').textContent = V.que;
     $('#leyenda').innerHTML = `<div class="escala">${V.col.map((c, i) => `<div><i style="background:${c}"></i><span>${V.nombres ? V.nombres[i] : i === 0 ? '&lt; ' + V.eti[0] : i === V.col.length - 1 ? '&gt; ' + V.eti.at(-1) : `${V.eti[i - 1]}–${V.eti[i].replace('$', '')}`}</span></div>`).join('')}</div>
-      <div class="claves">${V.izq ? `<span>${V.izq} ← → ${V.der}</span>` : ''}<span><i class="c-col"></i>Colombia</span><span><i class="rayado"></i>${E.vista === 'banco' ? 'Sin investigar o sin respuesta clara' : ['costo', 'visa', 'alerta'].includes(E.vista) ? 'Sin dato' : E.vista === 'idioma' ? 'Sin dato de inglés' : E.vista === 'vuelo' ? 'No aplica' : E.vista === 'puntaje' ? 'Sin tiquete publicado' : 'Sin mínimo o sin dato'}</span></div>`;
+      <div class="claves">${V.izq ? `<span>${V.izq} ← → ${V.der}</span>` : ''}${fuera ? '<span>Pálido: no cumple tus filtros</span>' : ''}<span><i class="c-col"></i>Colombia</span><span><i class="rayado"></i>${E.vista === 'banco' ? 'Sin investigar o sin respuesta clara' : ['costo', 'visa', 'alerta'].includes(E.vista) ? 'Sin dato' : E.vista === 'idioma' ? 'Sin dato de inglés' : E.vista === 'vuelo' ? 'No aplica' : E.vista === 'puntaje' ? 'Sin tiquete publicado' : 'Sin mínimo o sin dato'}</span></div>`;
   };
 
   // ---------- ficha ----------
@@ -189,13 +202,14 @@
 
   const pintarFicha = () => {
     const p = porId.get(E.id), v = vuelo(p), q = p.precio?.camaeco, x = q && viaje(p, E.dias, E.estilo), n = puntaje(p);
-    const filas = [['Tiquete', `${v.fuente ? '' : '≈ '}${millones(v.min)} a ${millones(v.max)}`]];
+    const filas = [['Tiquete', `${v.fuente ? '' : '≈ '}${cop(M.vuelo(p))}`]];
     if (x) filas.push(['Gasto por día allá', `${x.estimado ? '≈ ' : ''}${cop(x.dia)}`]);
     if (p.visa) filas.push(['Visa', VISA[p.visa.tipo]]);
     filas.push(['Seguridad', `Alerta ${p.alerta.nivel} de 4`], ['Idioma', textoIdioma(p)]);
     if (p.clima) filas.push(['Mejor época', frase(tramos(p.clima.mejor))]);
     $('#ficha').innerHTML = `<h3 class="ficha-t">${esc(p.nombre)}</h3><p class="sub">Llegas a ${esc(p.ciudad)}, a ${f0.format(p.km)} km de Bogotá</p>
       <p class="total">${x ? (x.estimado || !v.fuente ? '≈ ' : '') + cop(x.total) : (v.fuente ? '' : '≈ ') + cop(M.vuelo(p))}</p><p>${x ? `por persona, ${cuando()} desde ${sale()}${x.visa === null ? ', sin contar la visa' : ''}` : 'solo el tiquete: no hay precios confiables de estadía'}</p>
+      ${x ? alcanza(p, x.total) : ''}
       ${n ? `<p class="puntos"><b>${f0.format(n.total)}</b> puntos de 100</p>${desglose(n)}` : '<p class="nota">No tiene puntaje porque falta un tiquete publicado o precios de estadía.</p>'}
       <dl class="datos">${filas.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
       <p class="enlaces"><button type="button" class="fuente fuerte" data-ver="t-viajar">Ver el viaje</button>${comparables.includes(p) ? `<button type="button" class="fuente" data-cmp="${p.id}">Comparar</button>` : ''}<button type="button" class="fuente" data-ver="t-vida">Vivir allá</button></p>
@@ -255,7 +269,7 @@
   const esApto = (p) => p.id !== 'COL' && !!vuelo(p)?.fuente && !!p.precio?.camaeco && !!p.visa;
   let rangoDe = '', rango = [1, 2];
   const limites = () => {
-    const k = [E.desde, E.dias, E.estilo].join();
+    const k = [E.desde, E.dias, E.estilo, E.mes].join();
     if (k !== rangoDe) { const T = P.filter(esApto).map((p) => viaje(p, E.dias, E.estilo).total); rango = [Math.min(...T), Math.max(...T)]; rangoDe = k; }
     return rango;
   };
@@ -273,6 +287,21 @@
   };
   const desglose = (n) => `<ul class="desglose">${n.partes.map(([c, x]) => `<li>${CRITERIO[c]}<b>${x}</b><span><i style="width:${x}%"></i></span></li>`).join('')}</ul>`;
   const buenMes = (p) => !!p.clima && (p.clima.mejor.includes(E.mes) || !!p.clima.mejorNota?.includes(E.mes));
+  // Presupuesto por persona: cuánto sobra o falta, y hasta cuántos días alcanza (máximo 30).
+  const alcanza = (p, total) => {
+    if (!E.plata) return '';
+    const d = E.plata - total, mas = d3.range(2, 31).filter((n) => viaje(p, n, E.estilo).total <= E.plata).pop();
+    if (d < 0) return `<p class="falta">Te faltan ${cop(-d)}${mas ? `: te alcanza para ${mas} días` : ''}.</p>`;
+    return `<p class="sobra">${d < 1000 ? 'Te alcanza justo' : `Te sobran ${cop(d)}`}${mas > E.dias ? `: podrías quedarte ${mas === 30 ? '30 días o más' : `hasta ${mas} días`}` : ''}.</p>`;
+  };
+  // Tipo de viaje: qué hay en la ciudad de llegada (aqui) y qué en el resto del país.
+  const TIPO = { p: 'playa', c: 'ciudad', n: 'naturaleza', h: 'historia' };
+  const deTipo = (p) => !E.tipo || !!(p.atractivo && (p.atractivo.aqui + p.atractivo.resto).includes(E.tipo));
+  const planes = (p) => {
+    const { aqui, resto } = p.atractivo, L = (s) => lista_y([...s].map((k) => TIPO[k])), otra = [...resto].filter((k) => !aqui.includes(k)).join('');
+    return [aqui && `${frase(L(aqui))} en ${esc(p.ciudad)}`, otra && (aqui ? `${L(otra)} en otras partes del país` : `${frase(L(otra))} fuera de ${esc(p.ciudad)}`)].filter(Boolean).join('; ') + '.';
+  };
+  const planElegido = (p) => (!E.tipo ? '' : `<p>${p.atractivo.aqui.includes(E.tipo) ? `Hay ${TIPO[E.tipo]} en ${esc(p.ciudad)}, donde llegas.` : `Para ${TIPO[E.tipo]} toca salir de ${esc(p.ciudad)}, y ese traslado no está sumado.`}</p>`);
   const climaMes = (p) => {
     const c = p.clima, m = E.mes; if (!c || !m) return '';
     return `En ${MESES[m - 1]}, ${esc(p.ciudad)} tiene máximas de ${c.max[m - 1]} °C y ${c.mm[m - 1] < 5 ? 'casi no llueve' : `caen ${c.mm[m - 1]} mm de lluvia`}${c.mejor.includes(m) ? ': es buena época' : ': no es su mejor época'}.${c.nota ? ' ' + esc(c.nota) : ''}${vuelo(p)?.mes === m ? ' Suele ser el mes más barato para volar.' : ''}`;
@@ -293,41 +322,52 @@
   const foto = (p) => { const f = p.foto; if (!f) return ''; return `<figure class="foto"><img src="fotos/${p.id}.jpg" alt="${esc(f.lugar)}" loading="lazy" decoding="async" width="720" height="480"><figcaption>${esc(f.lugar)}. Foto: <a href="${esc(f.pagina)}" target="_blank" rel="noopener">${esc(f.autor)}</a>, ${f.urlLicencia ? `<a href="${esc(f.urlLicencia)}" target="_blank" rel="noopener">${esc(f.licencia)}</a>` : esc(f.licencia)}</figcaption></figure>`; };
   const fuenteClima = (p) => fuente(p.clima.fuente, p.clima.tipo === 'omm' ? 'Clima: OMM' : 'Clima: Wikivoyage') + (p.clima.nota ? fuente(p.clima.fuenteNota, 'Clima de Machu Picchu') : '');
   const chevere = (p, conFoto = true, abierto = false) => { const a = p.atractivo; if (!a) return ''; const igual = p.ciudad === p.nombre; return `<details class="chevere"${abierto ? ' open' : ''}><summary>¿Qué hay de chévere?</summary>
-          ${conFoto ? foto(p) : ''}          <p><b>${igual ? '' : 'Llegas a '}${esc(p.ciudad)}.</b> ${esc(a.ciudad)}</p><p><b>Más allá.</b> ${esc(a.pais)}</p>${p.clima ? `<p><b>Mejor época en ${esc(p.ciudad)}.</b> ${frase(tramos(p.clima.mejor))}, por el clima.${p.clima.nota ? ' ' + esc(p.clima.nota) : ''}${vuelo(p).mes ? ` El tiquete suele ser más barato en ${MESES[vuelo(p).mes - 1]}.` : ''}</p>` : ''}
+          ${conFoto ? foto(p) : ''}          <p><b>${igual ? '' : 'Llegas a '}${esc(p.ciudad)}.</b> ${esc(a.ciudad)}</p><p><b>Más allá.</b> ${esc(a.pais)}</p><p><b>Tipo de viaje.</b> ${planes(p)}</p>${p.clima ? `<p><b>Mejor época en ${esc(p.ciudad)}.</b> ${frase(tramos(p.clima.mejor))}, por el clima.${p.clima.nota ? ' ' + esc(p.clima.nota) : ''}${vuelo(p).mes ? ` El tiquete suele ser más barato en ${MESES[vuelo(p).mes - 1]}.` : ''}</p>` : ''}
           <p class="enlaces">${fuente(a.guiaCiudad, 'Guía de ' + esc(p.ciudad))}${a.guiaPais === a.guiaCiudad ? '' : fuente(a.guiaPais, 'Guía de ' + esc(p.nombre))}${p.clima && p.clima.tipo === 'omm' ? fuenteClima(p) : ''}</p></details>`; };
   const razon = (p) => (p.alerta.nivel < 2 ? '' : `<details class="chevere"><summary>¿Por qué alerta ${p.alerta.nivel}?</summary>${porQue(p)}<p class="enlaces">${fuentesAlerta(p)}</p></details>`);
-  const orden = () => {
-    const L = P.filter(esApto).filter((p) => M.visa(p) <= R.visa && M.alerta(p) <= R.alerta && (M.idioma(p) || 3) <= R.idioma && (!E.mes || !R.clima || buenMes(p)))
-      .map((p) => ({ p, v: viaje(p, E.dias, E.estilo), n: puntaje(p) }));
+  const orden = (sinPlata, sinClima) => {
+    const L = P.filter(esApto).filter((p) => deTipo(p) && M.visa(p) <= R.visa && M.alerta(p) <= R.alerta && (M.idioma(p) || 3) <= R.idioma && (!E.mes || !R.clima || sinClima || buenMes(p)))
+      .map((p) => ({ p, v: viaje(p, E.dias, E.estilo), n: puntaje(p) })).filter((x) => sinPlata || !E.plata || x.v.total <= E.plata);
     return L.sort((a, b) => (R.por === 'puntaje' ? b.n.total - a.n.total || a.v.total - b.v.total : a.v[R.por] - b.v[R.por]));
   };
   const cuando = () => `${E.dias} días${E.mes ? ' en ' + MESES[E.mes - 1] : ''}`;
   const pintarPesos = () => {
-    for (const x of $('#pesos').querySelectorAll('input')) { const c = x.dataset.p, n = Q[c]; x.value = n; x.setAttribute('aria-valuetext', PESO[n][0]); x.previousElementSibling.textContent = c === 'clima' && !E.mes ? 'Escoge un mes' : PESO[n][0]; x.disabled = c === 'clima' && !E.mes; }
+    for (const x of $('#pesos').querySelectorAll('input')) { const c = x.dataset.p, n = Q[c]; x.value = n; x.setAttribute('aria-valuetext', PESO[n][0]); x.previousElementSibling.textContent = PESO[n][0]; }
+    // Sin mes no hay clima que comparar: en lugar de la barra se muestra la lista de meses.
+    $('#pesoClima').hidden = !E.mes; $('#pideMes').hidden = !!E.mes;
     const nom = { costo: 'costo', alerta: 'seguridad', visa: 'visa', idioma: 'idioma', clima: 'clima' }, de = (n) => Object.keys(Q).filter((c) => Q[c] === n && (c !== 'clima' || E.mes)).map((c) => nom[c]);
     const T = [3, 2, 1].filter((n) => de(n).length).map((n) => `${['', 'Poco', 'Normal', 'Mucho'][n]}: ${lista_y(de(n))}`);
     $('#pesosTexto').textContent = T.length ? T.join('. ') + '. Tócalo para cambiarlo.' : 'Nada: ordeno solo por costo. Tócalo para cambiarlo.';
-    $('#pesosNota').textContent = `«Mucho» pesa el doble que «Normal», y «Normal», el doble que «Poco». ${E.mes ? '' : 'El clima solo cuenta si escoges un mes arriba.'}`;
+    $('#pesosNota').textContent = `«Mucho» pesa el doble que «Normal», y «Normal», el doble que «Poco». ${E.mes ? '' : 'El clima solo cuenta si escoges un mes.'}`;
   };
   const pintarRanking = () => {
     const L = orden(), total = P.filter(esApto).length, porNota = R.por === 'puntaje';
     pintarPesos();
     $('#soloClima').hidden = !E.mes;
     if (E.mes) $('#soloClima span').textContent = `Solo destinos con buena época en ${MESES[E.mes - 1]}`;
-    if (!L.length) { $('#ranking').innerHTML = '<p class="lectura">Ningún destino cumple todos los filtros. Prueba quitando alguno.</p>'; return; }
+    if (!L.length) {
+      const c = E.plata && orden(true).sort((a, b) => a.v.total - b.v.total)[0];
+      $('#ranking').innerHTML = c ? `<p class="lectura">Con ${cop(E.plata)} por persona no te alcanza para ningún destino con estos filtros. El más barato es <b>${esc(c.p.nombre)}</b>, por ${cop(c.v.total)}.</p>${alcanza(c.p, c.v.total)}<p class="enlaces"><button type="button" class="fuente fuerte" data-id="${c.p.id}">Ver ese viaje</button></p>`
+        : E.mes && R.clima && orden(false, true).length ? `<p class="lectura">Ningún destino con estos filtros está en buena época en ${MESES[E.mes - 1]}. Quita la marca de arriba para ver los otros ${orden(false, true).length}.</p>` : '<p class="lectura">Ningún destino cumple todos los filtros. Prueba quitando alguno.</p>';
+      return;
+    }
     const max = Math.max(...L.map((x) => (porNota ? x.v.total : x.v[R.por]))), [uno] = L, N = esc(uno.p.nombre), m = (porNota ? uno.v.total : uno.v[R.por]) / base();
-    const enMinimos = m < 1 ? `el ${f0.format(m * 100)} % de un salario mínimo` : `${veces(m)} salarios mínimos`;
+    const enMinimos = Math.abs(m - 1) < 0.05 ? 'más o menos un salario mínimo' : m < 1 ? `el ${f0.format(m * 100)} % de un salario mínimo` : `${veces(m)} salarios mínimos`;
     const intro = porNota ? `Para ${cuando()}, saliendo de ${sale()}, el que mejor te queda es <b>${N}</b>: ${f0.format(uno.n.total)} puntos de 100 y unos <b>${cop(uno.v.total)}</b> por persona, ${enMinimos}.`
       : `${{ total: `Viajar ${cuando()} a ${N} es lo más barato`, tiq: `El tiquete a ${N} es el más barato`, dia: `${N} es donde menos se gasta por día` }[R.por]}: unos <b>${cop(uno.v[R.por])}</b> por persona, ${enMinimos}.`;
+    const extra = E.mes && R.clima ? orden(false, true).length - L.length : 0;
+    const cuantos = E.plata || E.tipo ? `${E.plata ? `Con ${cop(E.plata)} por persona te ${L.length === 1 ? 'alcanza para <b>1 destino</b>' : `alcanza para <b>${L.length} destinos</b>`}` : `Hay <b>${L.length} ${L.length === 1 ? 'destino' : 'destinos'}</b>`}${E.tipo ? ` con ${TIPO[E.tipo]}` : ''}${E.mes && R.clima ? ' en buena época' : ''}${extra ? `, y ${extra} más si no te importa el clima` : ''}. ` : '';
     const parte = (x, c) => (x ? `<i class="${c}" style="width:${((x / max) * 100).toFixed(1)}%"></i>` : '');
     const ficha = ({ p, v, n }, i) => {
       const alto = i < 3, aprox = v.estimado ? '≈ ' : '', plata = porNota ? v.total : v[R.por];
       const mini = alto ? foto(p) : `<div class="mini">${p.foto ? `<img src="fotos/${p.id}.jpg" alt="" loading="lazy" decoding="async" width="96" height="64">` : ''}`;
       return `<li>${mini}<b class="puesto">${i + 1}</b>${alto ? '' : '</div>'}<div>
         <header><button type="button" data-id="${p.id}">${esc(p.nombre)}</button><span>${porNota ? `${f0.format(n.total)}<small> de 100</small>` : (R.por === 'tiq' ? '' : aprox) + cop(plata)}</span></header>
-        <p class="cuesta">${porNota ? `<b>${aprox}${cop(v.total)}</b> por ${E.dias} días. ` : `${f0.format(n.total)} puntos de 100. `}${R.por === 'tiq' ? `De ${millones(vuelo(p).min)} a ${millones(vuelo(p).max)}, a ${esc(p.ciudad)}.` : R.por === 'dia' ? '' : `Tiquete ${millones(v.tiq)}, allá ${millones(v.alla)}${v.visa ? `, visa ${cop(v.visa)}` : ''}.`}</p>
+        <p class="cuesta">${porNota ? `<b>${aprox}${cop(v.total)}</b> por ${E.dias} días. ` : `${f0.format(n.total)} puntos de 100. `}${R.por === 'tiq' ? `A ${esc(p.ciudad)}.` : R.por === 'dia' ? '' : `Tiquete ${millones(v.tiq)}, allá ${millones(v.alla)}${v.visa ? `, visa ${cop(v.visa)}` : ''}.`}</p>
+        ${alcanza(p, v.total)}
         <div class="tira">${R.por === 'tiq' ? parte(v.tiq, 'k-tiq') : R.por === 'dia' ? parte(v.dia, 'k-alla') : parte(v.tiq, 'k-tiq') + parte(v.alla, 'k-alla') + parte(v.visa, 'k-visa')}</div>
         <p>${VISA[p.visa.tipo]}${v.visa === null ? ' (no encontré el costo, no está sumada)' : v.visa === 0 && M.visa(p) > 1 ? ', sin costo' : ''}. ${textoIdioma(p)}. <span class="alerta">${punto(p.alerta.nivel)}Alerta ${p.alerta.nivel} de 4</span></p>
+        ${R.por === 'dia' || (!E.mes && R.por !== 'tiq') ? '' : `<p>Tiquete: ${notaMes(p)[0].toLowerCase() + notaMes(p).slice(1)}.</p>`}${planElegido(p)}
         <p>${E.mes ? climaMes(p) : p.clima ? `Mejor época en ${esc(p.ciudad)}: ${tramos(p.clima.mejor)}.` : ''}</p>
         ${desglose(n)}
         <p class="enlaces"><button type="button" class="fuente fuerte" data-id="${p.id}">Ver el viaje</button><button type="button" class="fuente" data-cmp="${p.id}">Comparar</button></p>
@@ -335,23 +375,30 @@
         <details class="chevere"><summary>Fuentes</summary><p class="enlaces">${fuente(vuelo(p).fuente, 'Tiquete')}${v.estimado ? estimado('Gasto allá: estimado') : deAlla(p, 'cama' + E.estilo, 'Gasto allá')}${fuente(p.visa.url, 'Visa')}${p.visa.urlCosto && p.visa.urlCosto !== p.visa.url ? fuente(p.visa.urlCosto, 'Costo de la visa') : ''}${fuente(p.alerta.pagina ? CANADA(p) : EEUU, 'Alerta')}${fuente(CLDR, 'Idioma')}${p.clima ? fuenteClima(p) : ''}</p></details></div></li>`;
     };
     const visibles = L.slice(0, R.todos ? L.length : 9);
-    $('#ranking').innerHTML = `<p class="lectura">${intro}</p>
+    $('#ranking').innerHTML = `<p class="lectura">${cuantos}${intro}</p>
       ${R.por === 'tiq' || R.por === 'dia' ? '' : '<div class="claves nota"><span><i class="k-tiq"></i>Tiquete de ida y vuelta</span><span><i class="k-alla"></i>Dormir, comer y moverse</span>' + (visibles.some((x) => x.v.visa) ? '<span><i class="k-visa"></i>Visa</span>' : '') + '</div>'}
       <ol class="podio">${visibles.slice(0, 3).map(ficha).join('')}</ol>${visibles.length > 3 ? `<ol class="puestos" start="4">${visibles.slice(3).map((x, i) => ficha(x, i + 3)).join('')}</ol>` : ''}
       ${L.length > 9 ? `<button type="button" class="ver-mas" id="rkMas">${R.todos ? 'Ver solo los 9 primeros' : `Ver los ${L.length} destinos`}</button>` : ''}
-      <p class="nota">${L.length === total ? `Son los ${total} países` : `${L.length} de los ${total} países`} con tiquete publicado desde ${sale()} y precios de estadía. ≈ quiere decir que dormir o comer allá está estimado. No suma el seguro ni los paseos.${E.mes ? ` Los precios no cambian con el mes: en temporada alta, el tiquete y el hotel pueden costar bastante más.` : ''} ${estimado('Cómo se calcula')}</p>`;
+      <p class="nota">${L.length === total ? `Son los ${total} países` : `${L.length} de los ${total} países`} con tiquete publicado desde ${sale()} y precios de estadía. ≈ quiere decir que dormir o comer allá está estimado. No suma el seguro ni los paseos.${E.mes ? ` El tiquete es el promedio de ${MESES[E.mes - 1]}; el hotel y la comida no cambian con el mes, y en temporada alta pueden costar más.` : ''} ${estimado('Cómo se calcula')}</p>`;
   };
   // Mes, días, estilo, salida y personas son los mismos en toda la página.
-  const opciones = { desde: Object.entries(SALIDA).map(([k, s]) => [k, s.ciudad]), mes: [[0, 'Cualquier mes'], ...MESES.map((m, i) => [i + 1, frase(m)])], dias: d3.range(2, 31).map((d) => [d, d + ' días']), estilo: [['eco', 'Económico'], ['mid', 'Cómodo']], personas: d3.range(1, 7).map((n) => [n, n === 1 ? '1 persona' : n + ' personas']) };
+  const opciones = { desde: Object.entries(SALIDA).map(([k, s]) => [k, s.ciudad]), mes: [[0, 'Cualquier mes'], ...MESES.map((m, i) => [i + 1, frase(m)])], dias: d3.range(2, 31).map((d) => [d, d + ' días']), estilo: [['eco', 'Económico'], ['mid', 'Cómodo']], tipo: [['', 'Cualquier plan'], ...Object.entries(TIPO).map(([k, x]) => [k, frase(x)])], personas: d3.range(1, 7).map((n) => [n, n === 1 ? '1 persona' : n + ' personas']) };
   const poner = (c, v) => {
-    E[c] = c === 'desde' || c === 'estilo' ? v : +v;
+    E[c] = ['desde', 'estilo', 'tipo'].includes(c) ? v : +v;
     if (c === 'desde') try { localStorage.setItem('desde', v); } catch { /* sin almacenamiento */ }
     document.querySelectorAll(`[data-e=${c}]`).forEach((s) => { s.value = v; });
   };
   document.querySelectorAll('[data-e]').forEach((s) => { s.innerHTML = opciones[s.dataset.e].map(([v, x]) => `<option value="${v}">${x}</option>`).join(''); s.onchange = () => { poner(s.dataset.e, s.value); pintar(); }; });
-  document.querySelectorAll('[data-r]').forEach((s) => { s.onchange = () => { R[s.dataset.r] = s.dataset.r === 'por' ? s.value : +s.value; pintarRanking(); }; });
-  $('#soloClima input').onchange = (e) => { R.clima = e.target.checked; pintarRanking(); };
+  document.querySelectorAll('[data-r]').forEach((s) => { s.onchange = () => { R[s.dataset.r] = s.dataset.r === 'por' ? s.value : +s.value; pintarRanking(); pintarMapa(); }; });
+  let espera;
+  $('#plata').oninput = (e) => {
+    E.plata = Math.min(1e11, +e.target.value.replace(/\D/g, '') || 0);
+    e.target.value = E.plata ? '$' + f0.format(E.plata) : '';
+    clearTimeout(espera); espera = setTimeout(pintar, 250);
+  };
+  $('#soloClima input').onchange = (e) => { R.clima = e.target.checked; pintarRanking(); pintarMapa(); };
   $('#pesos').oninput = (e) => {
+    if (!e.target.dataset.p) return;
     Q[e.target.dataset.p] = +e.target.value;
     try { localStorage.setItem('pesos', JSON.stringify(Q)); } catch { /* sin almacenamiento */ }
     pintarRanking(); pintarMapa(); pintarFicha(); pintarComparar(); pintarTabla();
@@ -374,8 +421,8 @@
     const plata = (get, aprox) => (z) => { const o = z === x ? y : x, n = get(z.v), menor = n < get(o.v) * 0.97; return `<b class="plata">${aprox(z) ? '≈ ' : ''}${cop(n)}</b>${menor ? '<small class="menor">✓ Más barato</small>' : ''}`; };
     const filas = [
       ['Puntaje, según lo que te importa', (z) => (z.n ? `<b class="plata">${f0.format(z.n.total)}</b> de 100${desglose(z.n)}` : '<small>Sin puntaje: el tiquete no tiene precio publicado</small>')],
-      ['Viaje completo', (z) => plata((v) => v.total, (q) => q.v.estimado || !vuelo(q.p).fuente)(z) + `<div class="tira">${parte(z.v.tiq, 'k-tiq')}${parte(z.v.alla, 'k-alla')}${parte(z.v.visa, 'k-visa')}</div>`],
-      ['Tiquete de ida y vuelta', (z) => plata((v) => v.tiq, (q) => !vuelo(q.p).fuente)(z) + `<small>A ${esc(z.p.ciudad)}${vuelo(z.p).mes ? `. Suele ser más barato en ${MESES[vuelo(z.p).mes - 1]}` : ''}</small><p class="enlaces">${vuelo(z.p).fuente ? fuente(vuelo(z.p).fuente, 'Tiquete') : estimado('Estimado')}</p>`],
+      ['Viaje completo', (z) => plata((v) => v.total, (q) => q.v.estimado || !vuelo(q.p).fuente)(z) + `<div class="tira">${parte(z.v.tiq, 'k-tiq')}${parte(z.v.alla, 'k-alla')}${parte(z.v.visa, 'k-visa')}</div>${alcanza(z.p, z.v.total)}`],
+      ['Tiquete de ida y vuelta', (z) => plata((v) => v.tiq, (q) => !vuelo(q.p).fuente)(z) + `<small>A ${esc(z.p.ciudad)}. ${notaMes(z.p)}${vuelo(z.p).mes ? `. Suele ser más barato en ${MESES[vuelo(z.p).mes - 1]}` : ''}</small><p class="enlaces">${vuelo(z.p).fuente ? fuente(vuelo(z.p).fuente, 'Tiquete') : estimado('Estimado')}</p>`],
       ['Dormir, comer y moverse', (z) => plata((v) => v.alla, (q) => q.v.estimado)(z) + `<small>${cop(z.v.dia)} por día</small><p class="enlaces">${z.v.estimado ? estimado('Estimado') : deAlla(z.p, 'cama' + E.estilo, 'Gasto allá')}</p>`],
       ['Visa', (z) => { const n = M.visa(z.p); return `<span class="alerta-ancha"><i style="background:var(--b${n})"></i>${VISA[z.p.visa.tipo]}</span><small>${n === 1 ? '' : z.v.visa === null ? 'No encontré el costo: no está sumada' : z.v.visa ? cop(z.v.visa) : 'Sin costo'}${z.p.visa.dias ? `${n === 1 ? '' : '. '}${esc(z.p.visa.dias)}` : ''}</small><p class="enlaces">${fuente(z.p.visa.url, 'Visa')}</p>`; }],
       ['Seguridad', (z) => `<span class="alerta-ancha">${punto(z.p.alerta.nivel)}Alerta ${z.p.alerta.nivel} de 4</span><small>${ALERTA[z.p.alerta.nivel]}${motivoCorto(z.p) ? '. ' + motivoCorto(z.p) : ''}</small><details class="chevere"><summary>¿Por qué?</summary>${porQue(z.p)}<p class="enlaces">${fuentesAlerta(z.p)}</p></details>`],
@@ -393,24 +440,36 @@
   $('#comparar').onclick = (e) => { if (e.target.dataset.id) abrirViaje(e.target.dataset.id); };
 
   // ---------- viajar ----------
+  const porMes = (p, v) => {
+    const max = Math.max(...v.m.filter(Boolean)), corto = (x) => (x >= 1e7 ? f0 : f1).format(x / 1e6);
+    return `<h3 class="t-mes">El tiquete, mes a mes</h3><div class="meses precio" role="group" aria-label="Precio promedio del tiquete por mes, en millones de pesos">${v.m.map((x, i) => `<button type="button" data-mes="${i + 1}" aria-pressed="${E.mes === i + 1}" aria-label="${frase(MESES[i])}: ${x ? cop(x) : 'sin precio'}" title="${frase(MESES[i])}: ${x ? cop(x) : 'sin precio publicado'}" class="${v.mes === i + 1 ? 'buen' : ''}"><span class="lluvia" aria-hidden="true">${x ? `<i style="height:${((x / max) * 100).toFixed(0)}%"></i>` : ''}</span><b>${MES[i][0]}<span class="cola">${MES[i].slice(1)}</span></b><small>${x ? corto(x) : '–'}</small></button>`).join('')}</div>
+      <p class="nota">En millones de pesos, ida y vuelta por persona. El más barato es <b>${MESES[v.mes - 1]}</b>. Toca un mes para usarlo en toda la página.${v.m.includes(null) ? ' El guion marca un mes sin precio publicado o con un valor tan distinto a los demás que no lo uso.' : ''}</p>`;
+  };
+  $('#viajar').onclick = (e) => {
+    const b = e.target.closest('[data-mes]'); if (!b) return;
+    const m = +b.dataset.mes, y = b.getBoundingClientRect().top;
+    poner('mes', E.mes === m ? 0 : m); pintar();
+    // El ranking de arriba cambia de alto: se deja el botón donde estaba.
+    const n = $(`#viajar [data-mes="${m}"]`); if (n) { scrollBy({ top: n.getBoundingClientRect().top - y, behavior: 'instant' }); n.focus({ preventScroll: true }); }
+  };
   const pintarViajar = () => {
     const p = porId.get(E.id), q = p.precio, n = esc(p.ciudad), caja = $('#viajar'), v = vuelo(p), g = E.personas, d = E.dias, e = E.estilo;
-    const tiq = ((v.min + v.max) / 2) * g;
+    const tiq = tiquete(v) * g;
     const enlace = `https://www.google.com/travel/flights?hl=es&curr=COP&q=${encodeURIComponent(`vuelos de ${sale()} a ${p.ciudad}`)}`;
     const boton = `<a class="boton" href="${enlace}" target="_blank" rel="noopener">Ver tiquetes reales a ${n}</a>`;
     if (!q?.camaeco) { caja.innerHTML = `<p class="total">${cop(tiq)}</p><p>en tiquetes. No hay precios confiables de alojamiento y comida para ${esc(p.nombre)}.</p><p class="enlaces nota">${v.fuente ? fuente(v.fuente, 'Fuente del tiquete') : estimado('Cómo se estimó el tiquete')}</p>${boton}`; return; }
     const c = D.cop, cama = q['cama' + e], com = q['com' + e], pas = q.pasaje, x = viaje(p, d, e);
     const filas = [
-      [`Tiquetes ida y vuelta desde ${sale()}`, `${millones(v.min)} a ${millones(v.max)} por persona`, tiq, v.fuente ? fuente(v.fuente) : estimado()],
+      [`Tiquetes ida y vuelta desde ${sale()}`, `${notaMes(p)}${g > 1 ? `. ${cop(tiq / g)} por persona` : ''}`, tiq, v.fuente ? fuente(v.fuente) : estimado()],
       [`Alojamiento, ${d - 1} ${d === 2 ? 'noche' : 'noches'}`, `${cop(cama[0] * c)} por persona y noche`, x.cama * g, deAlla(p, 'cama' + e)],
       [`Comida, ${d} días`, `${cop(com[0] * c)} por persona y día, ${e === 'eco' ? 'entre supermercado y puestos de calle' : 'en restaurantes'}`, x.com * g, deAlla(p, 'com' + e)],
       ...(pas ? [['Metro o bus', '4 pasajes al día', x.pas * g, deAlla(p, 'pasaje')]] : []),
       ...(x.visa ? [['Visa', esc(p.visa.costo), x.visa * g, fuente(p.visa.urlCosto)]] : []),
     ];
     const t = d3.sum(filas, (f) => f[2]);
-    caja.innerHTML = `<p class="total">≈ ${cop(t)}</p><p>Son <b>${veces(t / base())} salarios mínimos</b> de Colombia${g > 1 ? ` para ${g} personas` : ''}.</p>
+    caja.innerHTML = `<p class="total">≈ ${cop(t)}</p><p>Son <b>${veces(t / base())} salarios mínimos</b> de Colombia${g > 1 ? ` para ${g} personas` : ''}.</p>${alcanza(p, x.total)}
       <ul class="cuenta">${filas.map(([a, b, x, y]) => `<li><span>${a}<small>${b}</small><small>${y}</small></span><span>${cop(x)}</span></li>`).join('')}</ul>
-      ${boton}<p class="nota">No incluye ${x.visa === null ? 'la visa, ' : ''}seguro, paseos ni compras. ${{ momondo: `El rango del tiquete es el que Momondo da como normal para esta ruta (${v.fecha}).`, copa: `El rango del tiquete va de la tarifa más baja a la más alta entre las mejores de cada mes en Copa (${v.fecha}).` }[v.tipo] || (E.desde === 'CLO' ? 'El tiquete desde Cali no tiene rango publicado: se calcula a partir del de Bogotá.' : 'El rango del tiquete se estima por distancia.')} Los precios cambian mucho según la fecha${E.mes ? ', y esta cuenta no los ajusta por mes' : ''}.</p>`;
+      ${v.m ? porMes(p, v) : ''}${boton}<p class="nota">No incluye ${x.visa === null ? 'la visa, ' : ''}seguro, paseos ni compras. ${{ momondo: `El tiquete es el precio promedio que publica Momondo, consultado el 28 de diciembre de 2026.`, copa: `El tiquete es el punto medio entre la tarifa más baja y la más alta de las mejores de cada mes en Copa (${v.fecha}).` }[v.tipo] || (E.desde === 'CLO' ? 'El tiquete desde Cali no tiene rango publicado: se calcula a partir del de Bogotá.' : 'El rango del tiquete se estima por distancia.')} Los precios cambian mucho según la fecha${E.mes ? '. El hotel y la comida no se ajustan por mes' : ''}.</p>`;
   };
 
   // ---------- mejor época ----------
@@ -562,7 +621,8 @@
   // ---------- método ----------
   const e = D.error, pc = (x) => `±${f0.format(x * 100)} %`;
   $('#metodo').innerHTML = `
-    <div><h3>Costo del viaje</h3><p>Suma el punto medio del tiquete, lo que cuesta dormir, comer y moverse allá, y la visa, por persona. Una semana son 7 días de comida y transporte y 6 noches. Los precios no cambian con el mes que escojas.</p></div>
+    <div><h3>Costo del viaje</h3><p>Suma el punto medio del tiquete, lo que cuesta dormir, comer y moverse allá, y la visa, por persona. Una semana son 7 días de comida y transporte y 6 noches. El tiquete es el precio promedio que publica Momondo: el del mes que escojas o, sin mes, el promedio del año. No uso un mes que se dispara o se hunde solo frente a los vecinos, porque suele venir de muy pocas búsquedas: hoy son 6. Cuba y Trinidad y Tobago vienen de Copa y no tienen precio por mes. El hotel y la comida no cambian con el mes.</p></div>
+    <div><h3>Presupuesto y tipo de viaje</h3><p>El presupuesto es por persona y se compara con el costo total del viaje. Playa, ciudad, naturaleza e historia las asigné yo a partir de las guías de Wikivoyage. Si ese plan queda lejos de la ciudad de llegada, la ficha lo dice, porque el traslado no está sumado.</p></div>
     <div><h3>Puntaje</h3><p>Cada destino recibe de 0 a 100 en cinco cosas, y el puntaje es el promedio según lo que te importa cada una. Costo: 100 para el viaje más barato y 0 para el más caro, entre los que tienen tiquete publicado. Seguridad: alerta 1 da 100, alerta 2 da 67, alerta 3 da 33 y alerta 4 da 0. Visa: 100 si entras sin visa, 75 con permiso electrónico, 50 si es por internet o al llegar, y 0 si hay que sacarla antes. Idioma: 100 con español, 50 con inglés y 0 con otro. Clima: 100 si ese mes casi no llueve y la máxima está entre 21 y 30 °C, y baja con la lluvia, el frío o el calor. Esas escalas las decidí yo: sirven para ordenar opciones, no miden qué tan bueno es un país.</p></div>
     <div><h3>Salarios mínimos</h3><p>Cada cifra tiene su fuente en la ficha del país. Para Europa uso Eurostat. Para el resto, la OIT, normas nacionales y prensa de 2026. Los montos por hora, día o semana se llevan a un mes. Cuando el mínimo cambia por región o sector, tomo uno de referencia y la nota dice cuál.</p></div>
     <div><h3>Lo que rinde</h3><p>Compara el salario mínimo de cada país con los precios de ese mismo país, y eso con lo que rinde el mínimo de Colombia en Colombia. No es el sueldo colombiano gastado allá: para eso está «Cuánto necesitas al mes». Se conoce como paridad de poder adquisitivo. Uso los índices de precios del Programa de Comparación Internacional (Banco Mundial, 2021) y los actualizo con los factores del FMI para 2026 y la tasa de cambio de hoy: 1 dólar = ${copExacto(D.cop)}.</p></div>

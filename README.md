@@ -28,6 +28,8 @@ Ayuda a escoger a dónde viajar desde Colombia: ordena los destinos por costo to
 - `fuentes/seguridad-motivos.csv` resume por qué cada país está en su nivel de alerta y qué ha pasado hace poco. Está escrito a mano a partir de las alertas y de prensa de diciembre de 2026: si `seguridad.csv` cambia, hay que revisarlo.
 - `fuentes/clima.csv` tiene los promedios por mes de las 68 ciudades del ranking (OMM y Wikivoyage). La mejor época se calcula en `construir-datos.mjs`. La columna `mes` de los vuelos es el mes más barato según Momondo.
 - `docs/fotos/` son fotos de Wikimedia Commons, recortadas y reducidas. Autor y licencia de cada una, en `fuentes/fotos.csv`.
+- `fuentes/vuelos-mes.csv` tiene el precio promedio de cada mes que publica Momondo, sin limpiar. `scripts/construir-datos.mjs` descarta los meses que se disparan o se hunden solos.
+- En `fuentes/atractivos.csv`, `aqui` y `resto` dicen qué tipo de viaje hay en la ciudad de llegada y en el resto del país: p playa, c ciudad, n naturaleza, h historia.
 - El puntaje de viaje se calcula en `docs/app.js` (función `puntaje`). Las escalas de cada criterio son una decisión propia y están explicadas en la página.
 - `fuentes/atractivos.csv` dice qué hay de interesante en los países del ranking, revisado contra Wikivoyage.
 - En `fuentes/visas.csv`, `monto` y `moneda` son lo que se suma al viaje.

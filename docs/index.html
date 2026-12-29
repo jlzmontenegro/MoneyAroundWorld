@@ -23,6 +23,8 @@
       <label>Viajo en<select data-e="mes"></select></label>
       <label>Por<select data-e="dias"></select></label>
       <label>Estilo<select data-e="estilo"></select></label>
+      <label>Quiero<select data-e="tipo"></select></label>
+      <label>Tengo, por persona<input id="plata" inputmode="numeric" autocomplete="off" placeholder="Sin límite" maxlength="14"></label>
     </div>
     <nav class="saltos" aria-label="Secciones"><a href="#t-mapa">Mapa</a><a href="#t-viajar">El viaje</a><a href="#t-comparar">Comparar</a><a href="#t-vida">Vivir allá</a></nav>
   </div>
@@ -53,7 +55,8 @@
           <label>Que sea seguro<output></output><input type="range" min="0" max="3" step="1" data-p="alerta"></label>
           <label>Que no pidan visa<output></output><input type="range" min="0" max="3" step="1" data-p="visa"></label>
           <label>Que hablen español<output></output><input type="range" min="0" max="3" step="1" data-p="idioma"></label>
-          <label>Que haga buen clima<output></output><input type="range" min="0" max="3" step="1" data-p="clima"></label>
+          <label id="pesoClima">Que haga buen clima<output></output><input type="range" min="0" max="3" step="1" data-p="clima"></label>
+          <label id="pideMes" class="pide-mes">Que haga buen clima<select data-e="mes"></select></label>
       </div>
       <p class="nota" id="pesosNota"></p>
       <div class="filtros cuatro">
