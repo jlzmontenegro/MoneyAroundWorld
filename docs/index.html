@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MoneyAroundWorld: tu salario mínimo en el mundo</title>
-<meta name="description" content="Compara el salario mínimo de Colombia con el de cualquier país, cuánto rinde allá, cuánto cuesta vivir o viajar desde Bogotá o Cali, si piden visa, qué idioma se habla y qué tan seguro es.">
+<meta name="description" content="Compara el salario mínimo de Colombia con el de cualquier país, cuánto rinde allá, cuánto cuesta vivir o viajar desde Bogotá o Cali, si piden visa, qué idioma se habla, qué tan seguro es y cuándo conviene ir.">
 <meta property="og:title" content="¿Cuánto vale tu mínimo en el mundo?">
 <meta property="og:description" content="El salario mínimo de Colombia frente a 197 países: sueldos, poder de compra, precios y viajes.">
 <meta name="theme-color" content="#0d2b23">
@@ -84,6 +84,20 @@
     <div id="ranking"></div>
   </section>
 
+  <section class="ancho bloque" aria-labelledby="t-comparar">
+    <h2 id="t-comparar">Comparar dos destinos</h2>
+    <div class="filtros cuatro" id="cmpFiltros">
+      <label>Salir de<select data-c="desde"><option value="BOG">Bogotá</option><option value="CLO">Cali</option></select></label>
+      <label>Días<select data-c="dias"><option>4</option><option selected>7</option><option>15</option><option>30</option></select></label>
+      <label>Estilo<select data-c="estilo"><option value="eco">Económico</option><option value="mid">Cómodo</option></select></label>
+    </div>
+    <div class="cmp-quien">
+      <label>Primer destino<select id="cmpA"></select></label>
+      <label>Segundo destino<select id="cmpB"></select></label>
+    </div>
+    <div id="comparar" aria-live="polite"></div>
+  </section>
+
   <section class="ancho bloque" aria-labelledby="t-precios">
     <div class="titulo-fila">
       <h2 id="t-precios">Precios del día a día</h2>
@@ -123,6 +137,8 @@
           </div>
         </div>
         <div id="viajar"></div>
+        <h3 class="t-visa">Mejor época</h3>
+        <div id="clima"></div>
         <h3 class="t-visa">Visa para colombianos</h3>
         <div id="visa"></div>
         <h3 class="t-visa">Idioma</h3>

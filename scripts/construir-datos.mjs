@@ -82,7 +82,7 @@ const km = (a, b, c, d) => {
   return 12742 * Math.asin(Math.sqrt(x));
 };
 const BOG = [4.7, -74.15];
-const leerRutas = (f) => Object.fromEntries(csv(f).map((v) => [v.iso3, { min: +v.min, max: +v.max, fuente: v.fuente, tipo: v.tipo, fecha: v.fecha }]));
+const leerRutas = (f) => Object.fromEntries(csv(f).map((v) => [v.iso3, { min: +v.min, max: +v.max, fuente: v.fuente, tipo: v.tipo, fecha: v.fecha, ...(v.mes && { mes: +v.mes }) }]));
 const rutas = leerRutas('vuelos.csv'), rutasCali = leerRutas('vuelos-cali.csv');
 // Recta en escala log-log: el precio crece con la distancia, pero cada vez menos.
 const ajuste = (rutas, campo) => {
@@ -163,6 +163,16 @@ const rentas = Object.fromEntries(csv('arriendos.csv').map((r) => [r.iso3, r]));
 for (const r of Object.values(rentas)) if (r.iso3 !== 'COL') anotar(r.iso3, 'arriendo', +r.monto / tasa[r.moneda]);
 const visas = Object.fromEntries(csv('visas.csv').map((v) => [v.iso3, v]));
 const seguridad = Object.fromEntries(csv('seguridad.csv').map((s) => [s.iso3, s]));
+const motivos = Object.fromEntries(csv('seguridad-motivos.csv').map((m) => [m.iso3, m]));
+const climas = Object.fromEntries(csv('clima.csv').map((c) => [c.iso3, c]));
+const fotos = Object.fromEntries(csv('fotos.csv').map((f) => [f.iso3, f]));
+// Mejor época: castiga la lluvia, el frío por debajo de 21 °C y el calor por encima de 30 °C.
+const mejores = (max, mm) => {
+  const c = mm.map((m, i) => m / 60 + Math.max(0, 21 - max[i]) / 3 + Math.max(0, max[i] - 30) / 3), tope = Math.min(...c) + 0.7;
+  const buen = c.map((x) => x <= tope);
+  // Un mes suelto casi igual de bueno entre dos buenos también cuenta, para no partir la época.
+  return c.flatMap((x, i) => (buen[i] || (x <= tope + 0.4 && buen[(i + 11) % 12] && buen[(i + 1) % 12]) ? [i + 1] : []));
+};
 const atractivos = Object.fromEntries(csv('atractivos.csv').map((a) => [a.iso3, a]));
 const idiomas = Object.fromEntries(csv('idiomas.csv').map((i) => [i.iso3, i]));
 const bancos = Object.fromEntries(csv('bancos.csv').map((b) => [b.iso3, b]));
@@ -203,6 +213,17 @@ for (const p of paises) {
   if (i) p.idioma = { oficiales: i.oficiales.split('|'), nivel: +i.nivel || null, es: +i.espanol, en: +i.ingles, ef: +i.ef || null };
   const g = seguridad[p.id];
   if (g && (g.eeuu || g.canada)) p.alerta = { nivel: Math.max(+g.eeuu, +g.canada), eeuu: +g.eeuu || null, fechaEeuu: g.fecha_eeuu, canada: +g.canada || null, fechaCanada: g.fecha_canada, pagina: g.pagina_canada };
+  const mo = motivos[p.id];
+  if (mo && p.alerta) Object.assign(p.alerta, { motivos: mo.motivos ? mo.motivos.split('|') : [], porque: mo.por_que, ...(mo.reciente && { reciente: mo.reciente, fuenteReciente: mo.fuente_reciente }) });
+  if (p.alerta?.nivel > 1 && !p.alerta.porque) aviso.push(`${p.id}: alerta ${p.alerta.nivel} sin motivo escrito`);
+  const cl = climas[p.id];
+  if (cl) {
+    const [min, max, mm] = [cl.min, cl.max, cl.lluvia].map((x) => x.split('|').map(Number));
+    if ([min, max, mm].some((x) => x.length !== 12 || x.some(Number.isNaN))) aviso.push(`${p.id}: clima incompleto`);
+    p.clima = { min: min.map(Math.round), max: max.map(Math.round), mm: mm.map(Math.round), mejor: mejores(max, mm), fuente: cl.fuente, tipo: cl.tipo, periodo: cl.periodo, ...(cl.nota && { nota: cl.nota, fuenteNota: cl.fuente_nota }) };
+  }
+  const ft = fotos[p.id];
+  if (ft) p.foto = { lugar: ft.lugar, autor: ft.autor, licencia: ft.licencia, urlLicencia: ft.url_licencia, pagina: ft.pagina };
   const b = bancos[p.id];
   if (b) p.banco = { nivel: +b.nivel, bancos: b.bancos.split('|'), facil: b.facil, requisitos: b.requisitos, ojo: b.ojo, tipo: b.tipo, url: b.url };
 }

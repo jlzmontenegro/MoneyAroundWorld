@@ -1,6 +1,6 @@
 # MoneyAroundWorld
 
-Compara el salario mínimo de Colombia con el de otros 197 países y territorios: cuánto es, cuánto rinde con los precios de allá, cuánto cuesta vivir o viajar, si piden visa, qué idioma se habla, qué tan seguro es y cómo abrir una cuenta de ahorros.
+Compara el salario mínimo de Colombia con el de otros 197 países y territorios: cuánto es, cuánto rinde con los precios de allá, cuánto cuesta vivir o viajar, si piden visa, qué idioma se habla, qué tan seguro es y por qué, cuándo conviene ir y cómo abrir una cuenta de ahorros. También ordena los viajes más baratos y compara dos destinos lado a lado.
 
 **Tablero:** https://jlzmontenegro.github.io/MoneyAroundWorld/
 
@@ -25,6 +25,9 @@ Compara el salario mínimo de Colombia con el de otros 197 países y territorios
 - Los precios con ≈ son estimados. Fuera de Colombia, servicios, mercado y desayuno siempre lo son. `fuentes/arriendos.csv` tiene el arriendo publicado de 78 ciudades; los demás se estiman.
 - `fuentes/vuelos.csv` tiene el tiquete publicado de 73 países (Momondo y Copa, diciembre de 2026). Los demás se estiman por distancia. `fuentes/vuelos-cali.csv` tiene 31 desde Cali; los demás se calculan a partir de Bogotá. El ranking de viajes solo usa los publicados.
 - `fuentes/idiomas.csv` viene de Unicode CLDR y del índice EF 2026. `nivel`: 1 español, 2 inglés, 3 idioma local, vacío si no hay dato.
+- `fuentes/seguridad-motivos.csv` resume por qué cada país está en su nivel de alerta y qué ha pasado hace poco. Está escrito a mano a partir de las alertas y de prensa de diciembre de 2026: si `seguridad.csv` cambia, hay que revisarlo.
+- `fuentes/clima.csv` tiene los promedios por mes de las 68 ciudades del ranking (OMM y Wikivoyage). La mejor época se calcula en `construir-datos.mjs`. La columna `mes` de los vuelos es el mes más barato según Momondo.
+- `docs/fotos/` son fotos de Wikimedia Commons, recortadas y reducidas. Autor y licencia de cada una, en `fuentes/fotos.csv`.
 - `fuentes/atractivos.csv` dice qué hay de interesante en los países del ranking, revisado contra Wikivoyage.
 - En `fuentes/visas.csv`, `monto` y `moneda` son lo que se suma al viaje.
 - `fuentes/bancos.csv` cubre 159 países. Los requisitos bancarios cambian: confirma siempre con el banco.
