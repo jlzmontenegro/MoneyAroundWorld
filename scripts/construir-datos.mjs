@@ -220,7 +220,7 @@ for (const p of paises) {
   if (cl) {
     const [min, max, mm] = [cl.min, cl.max, cl.lluvia].map((x) => x.split('|').map(Number));
     if ([min, max, mm].some((x) => x.length !== 12 || x.some(Number.isNaN))) aviso.push(`${p.id}: clima incompleto`);
-    p.clima = { min: min.map(Math.round), max: max.map(Math.round), mm: mm.map(Math.round), mejor: mejores(max, mm), fuente: cl.fuente, tipo: cl.tipo, periodo: cl.periodo, ...(cl.nota && { nota: cl.nota, fuenteNota: cl.fuente_nota }) };
+    p.clima = { min: min.map(Math.round), max: max.map(Math.round), mm: mm.map(Math.round), mejor: mejores(max, mm), fuente: cl.fuente, tipo: cl.tipo, periodo: cl.periodo, ...(cl.nota && { nota: cl.nota, fuenteNota: cl.fuente_nota, mejorNota: cl.meses_nota.split('|').map(Number) }) };
   }
   const ft = fotos[p.id];
   if (ft) p.foto = { lugar: ft.lugar, autor: ft.autor, licencia: ft.licencia, urlLicencia: ft.url_licencia, pagina: ft.pagina };

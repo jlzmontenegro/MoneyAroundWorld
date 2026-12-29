@@ -1,6 +1,6 @@
 # MoneyAroundWorld
 
-Compara el salario mínimo de Colombia con el de otros 197 países y territorios: cuánto es, cuánto rinde con los precios de allá, cuánto cuesta vivir o viajar, si piden visa, qué idioma se habla, qué tan seguro es y por qué, cuándo conviene ir y cómo abrir una cuenta de ahorros. También ordena los viajes más baratos y compara dos destinos lado a lado.
+Ayuda a escoger a dónde viajar desde Colombia: ordena los destinos por costo total, visa, seguridad, idioma y clima, según lo que le importe a cada persona. También compara el salario mínimo de Colombia con el de otros 197 países y territorios: cuánto es, cuánto rinde con los precios de allá, cuánto cuesta vivir, si piden visa, qué idioma se habla, qué tan seguro es y por qué, cuándo conviene ir y cómo abrir una cuenta de ahorros. También ordena los viajes más baratos y compara dos destinos lado a lado.
 
 **Tablero:** https://jlzmontenegro.github.io/MoneyAroundWorld/
 
@@ -28,6 +28,7 @@ Compara el salario mínimo de Colombia con el de otros 197 países y territorios
 - `fuentes/seguridad-motivos.csv` resume por qué cada país está en su nivel de alerta y qué ha pasado hace poco. Está escrito a mano a partir de las alertas y de prensa de diciembre de 2026: si `seguridad.csv` cambia, hay que revisarlo.
 - `fuentes/clima.csv` tiene los promedios por mes de las 68 ciudades del ranking (OMM y Wikivoyage). La mejor época se calcula en `construir-datos.mjs`. La columna `mes` de los vuelos es el mes más barato según Momondo.
 - `docs/fotos/` son fotos de Wikimedia Commons, recortadas y reducidas. Autor y licencia de cada una, en `fuentes/fotos.csv`.
+- El puntaje de viaje se calcula en `docs/app.js` (función `puntaje`). Las escalas de cada criterio son una decisión propia y están explicadas en la página.
 - `fuentes/atractivos.csv` dice qué hay de interesante en los países del ranking, revisado contra Wikivoyage.
 - En `fuentes/visas.csv`, `monto` y `moneda` son lo que se suma al viaje.
 - `fuentes/bancos.csv` cubre 159 países. Los requisitos bancarios cambian: confirma siempre con el banco.
