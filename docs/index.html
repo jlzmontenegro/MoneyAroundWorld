@@ -37,7 +37,7 @@
       <input id="pais" type="text" role="combobox" aria-expanded="false" aria-controls="lista" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Escribe un país">
       <ul id="lista" role="listbox" aria-label="Países" hidden></ul>
     </div>
-    <button type="button" class="compartir" id="compartir">Compartir</button>
+    <button type="button" class="compartir" id="compartir" aria-label="Compartir esta comparación">Compartir</button>
   </div>
 </div>
 
@@ -47,9 +47,10 @@
       <h2 id="t-mapa" class="oculto">Mapamundi</h2>
       <div class="pestanas" role="group" aria-label="Qué muestra el mapa" id="vistas">
         <button type="button" data-v="salario" aria-pressed="true">Salario</button>
-        <button type="button" data-v="rinde" aria-pressed="false">Lo que rinde</button>
-        <button type="button" data-v="costo" aria-pressed="false">Costo de vida</button>
+        <button type="button" data-v="rinde" aria-pressed="false"><span class="ancha">Lo que </span>rinde</button>
+        <button type="button" data-v="costo" aria-pressed="false">Costo<span class="ancha"> de vida</span></button>
         <button type="button" data-v="vuelo" aria-pressed="false">Tiquete</button>
+        <button type="button" data-v="banco" aria-pressed="false">Bancos</button>
       </div>
       <p class="mapa-que" id="mapaQue"></p>
       <div class="mapa" id="mapa">
@@ -105,6 +106,11 @@
     </div>
   </section>
 
+  <section class="ancho bloque" aria-labelledby="t-bancos">
+    <h2 id="t-bancos">Abrir una cuenta de ahorros siendo colombiano</h2>
+    <div id="bancos"></div>
+  </section>
+
   <section class="ancho bloque" aria-labelledby="t-tabla">
     <h2 id="t-tabla">Todos los países</h2>
     <div class="filtros">
@@ -122,6 +128,7 @@
           <th scope="col" class="n"><button type="button" data-o="rinde">Lo que rinde</button></th>
           <th scope="col" class="n"><button type="button" data-o="costo">Costo de vida</button></th>
           <th scope="col" class="n"><button type="button" data-o="vuelo">Tiquete</button></th>
+          <th scope="col">Fuentes</th>
         </tr></thead>
         <tbody></tbody>
       </table>

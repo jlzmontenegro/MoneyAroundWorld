@@ -1,9 +1,12 @@
-destino;lat;lon;min;max
-Quito;-0.13;-78.36;700000;1200000
-Lima;-12.02;-77.11;1000000;2000000
-Ciudad de México;19.44;-99.07;1350000;1900000
-Miami;25.79;-80.29;1500000;3000000
-Nueva York;40.64;-73.78;2000000;4000000
-Buenos Aires;-34.82;-58.54;1800000;3500000
-Madrid;40.47;-3.56;3000000;6500000
-Tokio;35.76;140.39;6000000;12000000
+destino;lat;lon;min;max;fuente
+Quito;-0.13;-78.36;800000;1800000;https://cuantomecuesta.com/co/ticket-aereo-internacional/
+Ciudad de Panamá;9.07;-79.38;900000;2000000;https://cuantomecuesta.com/co/ticket-aereo-internacional/
+Lima;-12.02;-77.11;1000000;2200000;https://cuantomecuesta.com/co/ticket-aereo-internacional/
+Ciudad de México;19.44;-99.07;1500000;3000000;https://cuantomecuesta.com/co/ticket-aereo-internacional/
+Miami;25.79;-80.29;1500000;3000000;https://cuantomecuesta.com/co/ticket-aereo-internacional/
+Nueva York;40.64;-73.78;2000000;4000000;https://cuantomecuesta.com/co/ticket-aereo-internacional/
+Buenos Aires;-34.82;-58.54;1800000;3500000;https://cuantomecuesta.com/co/ticket-aereo-internacional/
+Madrid;40.47;-3.56;3000000;6500000;https://cuantomecuesta.com/co/ticket-aereo-internacional/
+Dubái;25.25;55.36;5000000;10000000;https://cuantomecuesta.com/co/ticket-aereo-internacional/
+Tokio;35.76;140.39;6000000;12000000;https://cuantomecuesta.com/co/ticket-aereo-internacional/
+Seúl;37.46;126.44;6500000;13000000;https://cuantomecuesta.com/co/ticket-aereo-internacional/

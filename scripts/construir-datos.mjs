@@ -120,9 +120,9 @@ const paises = csv('salarios.csv').map((s) => {
     moneda: s.moneda, monto: s.monto ? +s.monto : null, unidad: s.unidad || null, mensual, usd: mensual ? mensual / tasa[s.moneda] : null, tasa: tasa[s.moneda] || null,
     desde: s.desde, tipo: s.tipo, confianza: s.confianza, fuente: s.fuente, nota: s.nota, precios, ciudad, lat, lon, km: Math.round(dist),
   };
-  if (dist) p.vuelo = real ? { min: real.min, max: real.max, publicado: true } : { min: redondo(Math.max(700000, vMin(dist))), max: redondo(Math.max(1200000, vMax(dist))) };
+  if (dist) p.vuelo = real ? { min: real.min, max: real.max, fuente: real.fuente } : { min: redondo(Math.max(700000, vMin(dist))), max: redondo(Math.max(1200000, vMax(dist))) };
   const b = bus[s.iso3];
-  if (b) p.pasaje = { usd: +b.monto / tasa[b.moneda], ciudad: b.ciudad, local: +b.monto, moneda: b.moneda };
+  if (b) p.pasaje = { usd: +b.monto / tasa[b.moneda], ciudad: b.ciudad, local: +b.monto, moneda: b.moneda, fuente: b.fuente };
   const iso = bm[s.iso3] || (tasa.EUR && s.moneda === 'EUR' && { local: bm.EUZ?.local, zona: true });
   if (iso?.local) p.bigmac = { usd: iso.local / tasa[s.moneda], ...(iso.zona && { zona: true }) };
   return p;
@@ -133,7 +133,7 @@ const relCol = { ...col.precios };
 for (const p of paises) if (p.precios) p.rel = Object.fromEntries(Object.entries(p.precios).map(([k, v]) => [k, +(v / relCol[k]).toFixed(4)]));
 paises.forEach((p) => delete p.precios);
 
-// Precios por país, en dólares. [valor, 1] = publicado; [valor, 0] = estimado.
+// Precios por país, en dólares. [valor, 1, fuente] = publicado ('g' GoTripzi, 'p' Pricele); [valor, 0] = estimado.
 // Lo que falta se estima con una recta (log-log) entre el precio publicado en las ciudades
 // que sí tienen dato y el índice de precios de restaurantes u hogares del Banco Mundial.
 const bogota = Object.fromEntries(csv('bogota.csv').map((b) => [b.clave, +b.precio / tasa.COP]));
@@ -144,6 +144,7 @@ for (const r of pub) for (const k of ['cafe', 'almuerzo', 'cena', 'cerveza']) an
 for (const r of pres) for (const k of ['camaeco', 'camamid', 'comeco', 'commid']) anotar(r.iso3, k, r[k]);
 for (const p of paises) if (p.pasaje) anotar(p.id, 'pasaje', p.pasaje.usd);
 for (const k of Object.keys(bogota)) if (!['desayuno', 'arriendo', 'servicios', 'mercado'].includes(k)) anotar('COL', k, bogota[k]);
+const bancos = Object.fromEntries(csv('bancos.csv').map((b) => [b.iso3, b]));
 const recta = {};
 for (const k of ['cafe', 'almuerzo', 'cena', 'cerveza', 'pasaje', 'camaeco', 'camamid', 'comeco', 'commid']) {
   const idx = k === 'pasaje' ? 'hogar' : 'restaurantes';
@@ -156,7 +157,7 @@ for (const k of ['cafe', 'almuerzo', 'cena', 'cerveza', 'pasaje', 'camaeco', 'ca
 for (const p of paises) {
   const o = obs[p.id] || {}, q = {};
   for (const k of Object.keys(recta)) {
-    if (o[k]) q[k] = [o[k], 1];
+    if (o[k]) q[k] = [o[k], 1, k === 'cafe' && pub.find((r) => r.iso3 === p.id)?.fuente_cafe === 'pricele' ? 'p' : 'g'];
     else if (p.rel) q[k] = [recta[k].f(p.rel[recta[k].idx]), 0];
   }
   if (p.id === 'COL') q.desayuno = [bogota.desayuno, 0];
@@ -172,6 +173,8 @@ for (const p of paises) {
   const c = pub.find((r) => r.iso3 === p.id), d = pres.find((r) => r.iso3 === p.id);
   p.ciudadPrecios = p.id === 'COL' ? 'Bogotá' : c?.ciudad;
   if (d) p.paginaPrecios = d.pagina;
+  const b = bancos[p.id];
+  if (b) p.banco = { nivel: +b.nivel, bancos: b.bancos.split('|'), facil: b.facil, requisitos: b.requisitos, ojo: b.ojo, tipo: b.tipo, url: b.url };
 }
 console.log('Error típico de lo estimado:', Object.entries(recta).map(([k, r]) => `${k} ±${Math.round(r.error * 100)}% (n=${r.n}, m=${r.pendiente.toFixed(2)})`).join(', '));
 
